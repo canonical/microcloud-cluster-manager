@@ -8,7 +8,7 @@ export const useAuthGroups = (
   enabled = true,
 ): UseQueryResult<LxdAuthGroup[]> => {
   return useQuery({
-    queryKey: [queryKeys.authGroups, clusterName],
+    queryKey: [queryKeys.clusters, queryKeys.authGroups, clusterName],
     queryFn: async () => fetchGroups(clusterName),
     enabled,
   });

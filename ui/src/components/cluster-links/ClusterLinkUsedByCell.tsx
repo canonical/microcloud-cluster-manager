@@ -1,14 +1,14 @@
 import { Button, ContextualMenu } from "@canonical/react-components";
 import type { FC } from "react";
 import { useState } from "react";
-import type { ClusterLink } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
 import ClusterLinkUsedBy from "./ClusterLinkUsedBy";
 
 interface Props {
-  link: ClusterLink;
+  clusterLink: McmClusterLink;
 }
 
-const ClusterLinkUsedByCell: FC<Props> = ({ link }) => {
+const ClusterLinkUsedByCell: FC<Props> = ({ clusterLink: { link } }) => {
   const [showUsedBy, setShowUsedBy] = useState(false);
   const usedBy = link.used_by ?? [];
 

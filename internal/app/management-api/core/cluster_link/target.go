@@ -83,23 +83,23 @@ func lxdURLAddress(lxdURL string) string {
 }
 
 // ResolveLinks returns the links defined on the named source cluster with their target clusters.
-func ResolveLinks(sourceCluster string, links []api.ClusterLink, targets TargetIndex) []models.ResolvedClusterLink {
-	resolved := make([]models.ResolvedClusterLink, 0, len(links))
+func ResolveLinks(sourceCluster string, links []api.ClusterLink, targets TargetIndex) []models.ClusterLink {
+	clusterLinks := make([]models.ClusterLink, 0, len(links))
 	for _, link := range links {
-		resolvedLink := models.ResolvedClusterLink{
+		clusterLink := models.ClusterLink{
 			Link:          link,
 			SourceCluster: sourceCluster,
 		}
 
 		target := targets.resolveListedTarget(link, sourceCluster)
 		if target != nil {
-			resolvedLink.TargetCluster = &target.Name
+			clusterLink.TargetCluster = &target.Name
 		}
 
-		resolved = append(resolved, resolvedLink)
+		clusterLinks = append(clusterLinks, clusterLink)
 	}
 
-	return resolved
+	return clusterLinks
 }
 
 // FindCluster returns the managed cluster with the given name, or nil.

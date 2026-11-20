@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import type { LxdApiResponse } from "types/apiResponse";
-import type { ClusterLinkList } from "types/cluster";
+import type { McmClusterLink, McmClusterLinkList } from "types/cluster-link";
 import { expect } from "../fixtures/test-extension";
 
 export const visitClusterLinks = async (
@@ -14,10 +14,19 @@ export const createClusterLink = async (
   page: Page,
   sourceCluster: string,
   targetCluster: string,
+  { selectSource = false }: { selectSource?: boolean } = {},
 ): Promise<void> => {
   await page.getByRole("button", { name: "Create cluster link" }).click();
-  const source = page.getByRole("textbox", { name: "Source", exact: true });
-  await expect(source).toHaveValue(sourceCluster);
+  if (selectSource) {
+    await page
+      .getByRole("combobox", { name: "Source cluster", exact: true })
+      .selectOption(sourceCluster);
+  } else {
+    await expect(
+      page.getByRole("textbox", { name: "Source", exact: true }),
+    ).toHaveValue(sourceCluster);
+  }
+
   await page
     .getByRole("combobox", { name: "Target cluster", exact: true })
     .selectOption(targetCluster);
@@ -28,7 +37,7 @@ export const createClusterLink = async (
 };
 
 // Link names are only unique per source cluster, so match on both.
-const getClusterLinkRow = (
+export const getClusterLinkRow = (
   page: Page,
   linkName: string,
   sourceCluster: string,
@@ -52,7 +61,9 @@ export const editClusterLink = async (
   await row
     .getByRole("button", { name: `Edit cluster link ${linkName}` })
     .click();
-  await page.getByLabel("Description").fill("My link description");
+  await page
+    .getByRole("textbox", { name: "Description", exact: true })
+    .fill("My link description");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(
     page.getByText(`Cluster link ${linkName} on ${sourceCluster} saved`),
@@ -92,22 +103,31 @@ export const deleteClusterLinkOnSource = async (
   await expect(row).toHaveCount(0);
 };
 
+const clusterLinksUrl = "/1.0/cluster-links";
+
+const listClusterLinks = async (
+  page: Page,
+  cluster: string,
+): Promise<McmClusterLink[]> => {
+  const response = await page.request.get(clusterLinksUrl, {
+    params: { cluster },
+  });
+  await expect(response).toBeOK();
+  const { metadata } =
+    (await response.json()) as LxdApiResponse<McmClusterLinkList>;
+  expect(metadata.errors).toEqual([]);
+  return metadata.cluster_links;
+};
+
 // A pair of clusters can only have one link, so leftovers from a failed run
 // or a previous retry must be removed before creating a new link.
 export const deleteAllClusterLinks = async (
   page: Page,
   clusters: string[],
 ): Promise<void> => {
-  const baseUrl = "/1.0/cluster-links";
   for (const cluster of clusters) {
-    const response = await page.request.get(baseUrl, { params: { cluster } });
-    await expect(response).toBeOK();
-    const { metadata } =
-      (await response.json()) as LxdApiResponse<ClusterLinkList>;
-    expect(metadata.errors).toEqual([]);
-
-    for (const { link } of metadata.cluster_links) {
-      const linkUrl = `${baseUrl}/${encodeURIComponent(link.name)}`;
+    for (const { link } of await listClusterLinks(page, cluster)) {
+      const linkUrl = `${clusterLinksUrl}/${encodeURIComponent(link.name)}`;
       const withTargetCleanup = await page.request.delete(linkUrl, {
         params: { cluster, cleanupTarget: true },
       });
@@ -121,23 +141,12 @@ export const deleteAllClusterLinks = async (
   }
 };
 
-// The tunnel is registered some time after the cluster joined.
+// Probe the link list because a registered tunnel may still be reconnecting.
 export const waitForTunnel = async (
   page: Page,
   cluster: string,
 ): Promise<void> => {
-  await expect
-    .poll(
-      async () => {
-        const response = await page.request.get(
-          `/1.0/remote-cluster/${cluster}`,
-        );
-        const body = (await response.json()) as {
-          metadata?: { tunnel_registered?: boolean };
-        };
-        return body.metadata?.tunnel_registered;
-      },
-      { timeout: 120_000 },
-    )
-    .toBe(true);
+  await expect(async () => {
+    await listClusterLinks(page, cluster);
+  }, `Waiting for the tunnel on ${cluster}`).toPass({ timeout: 120_000 });
 };

@@ -4,7 +4,7 @@ import { useIsScreenBelow } from "context/useIsScreenBelow";
 import ResourceLink from "components/ResourceLink";
 import { SMALL_TOOLTIP_BREAKPOINT } from "components/RichTooltipTable";
 import ClusterLinkRichTooltip from "./ClusterLinkRichTooltip";
-import type { ClusterLinkType } from "types/cluster";
+import type { ClusterLinkType } from "types/cluster-link";
 
 interface Props {
   clusterLinkName: string;

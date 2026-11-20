@@ -71,9 +71,6 @@ const ConfigureClusterPanel: FC = () => {
       })
       .finally(() => {
         queryClient.invalidateQueries({
-          queryKey: [queryKeys.clusters, cluster?.name],
-        });
-        queryClient.invalidateQueries({
           queryKey: [queryKeys.clusters],
         });
         formik.setSubmitting(false);

@@ -1,16 +1,16 @@
 import { Button, Icon } from "@canonical/react-components";
 import type { FC } from "react";
 import usePanelParams from "context/usePanelParams";
-import type { ClusterLink } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
 
 interface Props {
-  cluster: string;
-  link: ClusterLink;
+  clusterLink: McmClusterLink;
   hasLabel?: boolean;
 }
 
-const EditClusterLinkBtn: FC<Props> = ({ cluster, link, hasLabel = true }) => {
+const EditClusterLinkBtn: FC<Props> = ({ clusterLink, hasLabel = true }) => {
   const panelParams = usePanelParams();
+  const { source_cluster, link } = clusterLink;
 
   return (
     <Button
@@ -20,7 +20,7 @@ const EditClusterLinkBtn: FC<Props> = ({ cluster, link, hasLabel = true }) => {
       title={hasLabel ? undefined : "Edit"}
       aria-label={hasLabel ? undefined : `Edit cluster link ${link.name}`}
       onClick={() => {
-        panelParams.openEditClusterLink(cluster, link.name);
+        panelParams.openEditClusterLink(source_cluster, link.name);
       }}
     >
       <Icon name="edit" />

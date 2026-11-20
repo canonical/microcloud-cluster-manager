@@ -30,7 +30,7 @@ func listClusterLinks(rc types.RouteConfig, r *http.Request, clusters []store.Re
 	}
 
 	list := models.ClusterLinkList{
-		ClusterLinks: []models.ResolvedClusterLink{},
+		ClusterLinks: []models.ClusterLink{},
 		Errors:       []models.ClusterLinkError{},
 	}
 	links, err := fetchClusterLinks(rc, r, *source)
@@ -107,7 +107,7 @@ func listAllClusterLinks(rc types.RouteConfig, r *http.Request, clusters []store
 	_ = workers.Wait()
 
 	list := models.ClusterLinkList{
-		ClusterLinks: []models.ResolvedClusterLink{},
+		ClusterLinks: []models.ClusterLink{},
 		Errors:       []models.ClusterLinkError{},
 	}
 

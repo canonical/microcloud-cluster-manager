@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { goToSettingsPage, validateSettingValue } from "./helpers/settings";
+import { visitSettingsPage, validateSettingValue } from "./helpers/settings";
 
 const SETTINGS = [
   "API Version",
@@ -11,7 +11,7 @@ const SETTINGS = [
 ];
 
 test("all settings exist", async ({ page }) => {
-  await goToSettingsPage(page);
+  await visitSettingsPage(page);
   for (const setting of SETTINGS) {
     const settingRow = page.getByText(setting);
     await expect(settingRow).toBeVisible();
@@ -19,6 +19,6 @@ test("all settings exist", async ({ page }) => {
 });
 
 test("validate specific setting values", async ({ page }) => {
-  await goToSettingsPage(page);
+  await visitSettingsPage(page);
   await validateSettingValue(page, "API Version", "1.0");
 });

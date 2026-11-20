@@ -1,5 +1,5 @@
 import { useId, type FC } from "react";
-import { Notification, Button, Spinner } from "@canonical/react-components";
+import { Notification, Spinner } from "@canonical/react-components";
 import type { ClusterAuthGroupSelection } from "pages/clusters/ClusterLinkAuthGroupsSection";
 import GroupSelection from "pages/clusters/GroupSelection";
 
@@ -14,14 +14,14 @@ const ClusterAuthGroupSelector: FC<Props> = ({
   query,
   selectedGroups,
   onChange,
-  identityQuery,
+  identityGroups,
   unavailableReason,
   disabled,
 }) => {
   const headingId = useId();
   const searchLabelId = useId();
   const selected = new Set(selectedGroups);
-  const initial = new Set(identityQuery?.data?.groups ?? []);
+  const initial = new Set(identityGroups?.groups ?? []);
   const modified = new Set(
     [...selected, ...initial].filter(
       (group) => selected.has(group) !== initial.has(group),
@@ -47,39 +47,23 @@ const ClusterAuthGroupSelector: FC<Props> = ({
         </Notification>
       ) : !clusterName ? (
         <p>Select a target cluster to load its auth groups.</p>
-      ) : identityQuery?.isError ? (
+      ) : identityGroups?.error ? (
         <Notification
           severity="negative"
+          inline
           title={`Loading ${direction.toLowerCase()} identity failed`}
-          actions={[
-            <Button
-              key="retry"
-              onClick={() => void identityQuery.refetch()}
-              disabled={disabled || identityQuery.isFetching}
-            >
-              Retry
-            </Button>,
-          ]}
         >
-          {identityQuery.error.message}
+          {identityGroups.error.message}
         </Notification>
       ) : query.isError ? (
         <Notification
           severity="negative"
           title={`Loading ${direction.toLowerCase()} auth groups failed`}
-          actions={[
-            <Button
-              key="retry"
-              onClick={() => void query.refetch()}
-              disabled={disabled || query.isFetching}
-            >
-              Retry
-            </Button>,
-          ]}
+          inline
         >
           {query.error.message}
         </Notification>
-      ) : identityQuery?.isPending || query.isPending ? (
+      ) : identityGroups?.isPending || query.isPending ? (
         <Spinner text={`Loading ${direction.toLowerCase()} auth groups...`} />
       ) : (
         <GroupSelection
@@ -87,7 +71,7 @@ const ClusterAuthGroupSelector: FC<Props> = ({
           modifiedGroups={modified}
           parentItemName="cluster link"
           selectedGroups={selected}
-          preselectedGroups={identityQuery ? initial : undefined}
+          preselectedGroups={identityGroups ? initial : undefined}
           setSelectedGroups={onChange}
           toggleGroup={(group) => {
             onChange(

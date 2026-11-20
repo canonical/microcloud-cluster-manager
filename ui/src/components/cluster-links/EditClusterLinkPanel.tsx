@@ -13,10 +13,11 @@ import {
   type NotificationType,
 } from "@canonical/react-components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchIdentities, updateIdentity } from "api/auth-identities";
+import { updateIdentity } from "api/auth-identities";
 import { fetchClusterLinks, updateClusterLink } from "api/cluster-links";
 import { fetchClusterCertificateFingerprint } from "api/clusters";
 import { useAuthGroups } from "context/useAuthGroups";
+import { useClusterIdentities } from "context/useClusterIdentities";
 import { useClusterLinks } from "context/useClusterLinks";
 import { useCluster, useClusters } from "context/useClusters";
 import usePanelParams from "context/usePanelParams";
@@ -26,13 +27,14 @@ import NotificationRow from "components/NotificationRow";
 import ClusterLinkAuthGroupsSection from "pages/clusters/ClusterLinkAuthGroupsSection";
 import ClusterLinkRichChip from "pages/clusters/ClusterLinkRichChip";
 import { useFormik } from "formik";
-import type { ClusterLink } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
+import type { LxdIdentity } from "types/permissions";
 import {
   clusterLinkTargetPendingMessage,
   findCluster,
   findClusterLinkIdentity,
-  getLinkIdentity,
-  invalidateClusterLinkLists,
+  invalidateClusterIdentityQueries,
+  invalidateClusterLinkQueries,
   isBidirectional,
   isClusterLinkTargetPending,
   isUnidirectional,
@@ -53,14 +55,17 @@ const EditClusterLinkPanel: FC = () => {
   const linkName = panelParams.clusterLink ?? "";
   const { data: cluster } = useCluster(clusterName);
   const {
-    data: clusterLinks = [],
+    data: linkList,
     isLoading: isLinksLoading,
     error: linksError,
   } = useClusterLinks(clusterName);
   const { data: clusters = [] } = useClusters();
-  const resolvedLink = clusterLinks.find(({ link }) => link.name === linkName);
-  const link = resolvedLink?.link;
-  const targetPending = !!link && isClusterLinkTargetPending(link);
+  const clusterLink = linkList?.cluster_links.find(
+    ({ link }) => link.name === linkName,
+  );
+  const link = clusterLink?.link;
+  const targetPending =
+    !!clusterLink && isClusterLinkTargetPending(clusterLink);
   const toastNotify = useToastNotification();
   const [error, setError] = useState<NotificationType | null>(null);
   const [editedAuthGroups, setEditedAuthGroups] = useState({
@@ -71,9 +76,9 @@ const EditClusterLinkPanel: FC = () => {
   const initializedLink = useRef<string | null>(null);
   const targetCluster = findCluster(
     clusters,
-    resolvedLink?.target_cluster ?? null,
+    clusterLink?.target_cluster ?? null,
   );
-  const bidirectional = !!cluster && !!link && isBidirectional(link);
+  const bidirectional = !!cluster && !!link && isBidirectional(link.type);
   const canAttemptBidirectionalDescriptionUpdate =
     !!cluster?.cluster_uuid &&
     !!targetCluster?.tunnel_registered &&
@@ -87,8 +92,8 @@ const EditClusterLinkPanel: FC = () => {
       "Updating both links requires enrolled clusters and a registered target tunnel.";
   }
   const hasAuthGroups =
-    !!cluster && !!link && (bidirectional || isUnidirectional(link));
-  const targetClusterName = resolvedLink?.target_cluster ?? "";
+    !!cluster && !!link && (bidirectional || isUnidirectional(link.type));
+  const targetClusterName = clusterLink?.target_cluster ?? "";
   const canLoadTargetAuthData =
     hasAuthGroups && !targetPending && !!targetCluster?.tunnel_registered;
   let targetAuthGroupsUnavailableReason: string | undefined;
@@ -99,55 +104,63 @@ const EditClusterLinkPanel: FC = () => {
       "Editing auth groups requires an enrolled target cluster and a registered target tunnel.";
   }
 
-  const sourceIdentityKey = [
-    queryKeys.identities,
-    clusterName,
-    "cluster-link",
-    linkName,
-  ];
-  const sourceIdentityQuery = useQuery({
-    queryKey: sourceIdentityKey,
-    queryFn: async () => {
-      const identity = getLinkIdentity(
-        await fetchIdentities(clusterName),
-        linkName,
-      );
-      if (
-        !identity ||
-        identity.authentication_method !== "tls" ||
-        identity.type !== "Cluster link certificate"
-      ) {
-        throw new Error(
-          `No active TLS identity found for cluster link "${linkName}" on ${clusterName}.`,
-        );
-      }
-      return identity;
-    },
-    enabled: bidirectional,
-  });
-  const targetIdentityKey = [
-    queryKeys.identities,
+  const sourceIdentities = useClusterIdentities(clusterName, bidirectional);
+  const targetIdentities = useClusterIdentities(
     targetClusterName,
-    "cluster-link-peer",
-    clusterName,
-  ];
-  const targetIdentityQuery = useQuery({
-    queryKey: targetIdentityKey,
-    queryFn: async () => {
-      const [identities, fingerprint] = await Promise.all([
-        fetchIdentities(targetClusterName),
-        fetchClusterCertificateFingerprint(clusterName),
-      ]);
-      const identity = findClusterLinkIdentity(identities, fingerprint);
-      if (!identity) {
-        throw new Error(
-          `No active TLS identity for ${clusterName} found on ${targetClusterName}.`,
-        );
-      }
-      return identity;
-    },
+    canLoadTargetAuthData,
+  );
+  const fingerprint = useQuery({
+    queryKey: [queryKeys.clusters, "certificate-fingerprint", clusterName],
+    queryFn: async () => fetchClusterCertificateFingerprint(clusterName),
     enabled: canLoadTargetAuthData,
   });
+
+  const sourceIdentity = sourceIdentities.data?.find(
+    (identity) =>
+      identity.name === linkName &&
+      identity.authentication_method === "tls" &&
+      identity.type === "Cluster link certificate",
+  );
+  const targetIdentity =
+    targetIdentities.data && fingerprint.data
+      ? findClusterLinkIdentity(targetIdentities.data, fingerprint.data)
+      : undefined;
+  const sourceIdentityError =
+    sourceIdentities.error ??
+    (sourceIdentities.isSuccess && !sourceIdentity
+      ? new Error(
+          `No active TLS identity found for cluster link "${linkName}" on ${clusterName}.`,
+        )
+      : null);
+  const targetIdentityError =
+    fingerprint.error ??
+    targetIdentities.error ??
+    (fingerprint.isSuccess && targetIdentities.isSuccess && !targetIdentity
+      ? new Error(
+          `No active TLS identity for ${clusterName} found on ${targetClusterName}.`,
+        )
+      : null);
+
+  const saveIdentity = async (
+    cluster: string,
+    identity: LxdIdentity,
+  ): Promise<void> => {
+    try {
+      await updateIdentity(cluster, identity);
+      queryClient.setQueryData<LxdIdentity[]>(
+        [queryKeys.clusters, queryKeys.identities, cluster],
+        (identities) =>
+          identities?.map((item) =>
+            item.id === identity.id &&
+            item.authentication_method === identity.authentication_method
+              ? identity
+              : item,
+          ),
+      );
+    } finally {
+      void invalidateClusterIdentityQueries(queryClient, cluster, true);
+    }
+  };
 
   const sourceAuthGroupsQuery = useAuthGroups(clusterName, bidirectional);
   const targetAuthGroupsQuery = useAuthGroups(
@@ -164,16 +177,16 @@ const EditClusterLinkPanel: FC = () => {
     initialValues: {
       description: link?.description ?? "",
       applyDescriptionToBoth: false,
-      sourceAuthGroups: sourceIdentityQuery.data
-        ? (sourceIdentityQuery.data.groups ?? [])
+      sourceAuthGroups: sourceIdentity
+        ? (sourceIdentity.groups ?? [])
         : undefined,
-      targetAuthGroups: targetIdentityQuery.data
-        ? (targetIdentityQuery.data.groups ?? [])
+      targetAuthGroups: targetIdentity
+        ? (targetIdentity.groups ?? [])
         : undefined,
     },
     onSubmit: async (values) => {
       setError(null);
-      const attemptedClusters: string[] = [];
+      const linkClusters: string[] = [];
       const savedUpdates: string[] = [];
       let operation = "cluster link update";
       const updateBoth = bidirectional && values.applyDescriptionToBoth;
@@ -181,18 +194,12 @@ const EditClusterLinkPanel: FC = () => {
         bidirectional &&
         editedAuthGroups.source &&
         values.sourceAuthGroups !== undefined &&
-        !areSameArrays(
-          values.sourceAuthGroups,
-          sourceIdentityQuery.data?.groups ?? [],
-        );
+        !areSameArrays(values.sourceAuthGroups, sourceIdentity?.groups ?? []);
       const targetGroupsChanged =
         hasAuthGroups &&
         editedAuthGroups.target &&
         values.targetAuthGroups !== undefined &&
-        !areSameArrays(
-          values.targetAuthGroups,
-          targetIdentityQuery.data?.groups ?? [],
-        );
+        !areSameArrays(values.targetAuthGroups, targetIdentity?.groups ?? []);
       const recordSuccess = (label: string, message: ReactNode): void => {
         savedUpdates.push(label);
         toastNotify.success(message);
@@ -207,7 +214,9 @@ const EditClusterLinkPanel: FC = () => {
         }
         if (
           sourceGroupsChanged &&
-          (!sourceIdentityQuery.isSuccess || !sourceAuthGroupsQuery.isSuccess)
+          (!sourceIdentity ||
+            sourceIdentityError ||
+            !sourceAuthGroupsQuery.isSuccess)
         ) {
           throw new Error(
             "Load the source identity and auth groups before changing source auth groups.",
@@ -216,7 +225,8 @@ const EditClusterLinkPanel: FC = () => {
         if (
           targetGroupsChanged &&
           (!canLoadTargetAuthData ||
-            !targetIdentityQuery.isSuccess ||
+            !targetIdentity ||
+            targetIdentityError ||
             !targetAuthGroupsQuery.isSuccess)
         ) {
           throw new Error(
@@ -224,15 +234,17 @@ const EditClusterLinkPanel: FC = () => {
           );
         }
 
-        let reverseLink: ClusterLink | undefined;
+        let reverseLink: McmClusterLink | undefined;
         if (updateBoth) {
           if (!targetCluster || !canAttemptBidirectionalDescriptionUpdate) {
             throw new Error(updateBothUnavailableReason);
           }
-          const targetLinks = await fetchClusterLinks(targetCluster.name);
+          const { cluster_links: targetLinks } = await fetchClusterLinks(
+            targetCluster.name,
+          );
           const reverseLinks = targetLinks.filter(
             ({ link }) =>
-              isBidirectional(link) &&
+              isBidirectional(link.type) &&
               link.config?.["volatile.uuid"] === cluster.cluster_uuid,
           );
           if (reverseLinks.length !== 1) {
@@ -240,11 +252,11 @@ const EditClusterLinkPanel: FC = () => {
               `Could not identify a unique reverse link on ${targetCluster.name} for ${cluster.name}.`,
             );
           }
-          reverseLink = reverseLinks[0].link;
+          reverseLink = reverseLinks[0];
         }
 
         operation = "source description update";
-        attemptedClusters.push(clusterName);
+        linkClusters.push(clusterName);
         await updateClusterLink(
           clusterName,
           linkName,
@@ -268,19 +280,19 @@ const EditClusterLinkPanel: FC = () => {
 
         if (reverseLink && targetCluster) {
           operation = "target description update";
-          attemptedClusters.push(targetCluster.name);
+          linkClusters.push(targetCluster.name);
           await updateClusterLink(
             targetCluster.name,
-            reverseLink.name,
+            reverseLink.link.name,
             JSON.stringify({
               description: values.description,
-              config: reverseLink.config,
+              config: reverseLink.link.config,
             }),
           );
           recordSuccess(
             "Target description",
             <>
-              Cluster link <b>{reverseLink.name}</b> on{" "}
+              Cluster link <b>{reverseLink.link.name}</b> on{" "}
               <b>{targetCluster.name}</b> saved.
             </>,
           );
@@ -288,16 +300,15 @@ const EditClusterLinkPanel: FC = () => {
 
         if (
           sourceGroupsChanged &&
-          sourceIdentityQuery.data &&
+          sourceIdentity &&
           values.sourceAuthGroups !== undefined
         ) {
           operation = "source auth groups update";
           const identity = {
-            ...sourceIdentityQuery.data,
+            ...sourceIdentity,
             groups: values.sourceAuthGroups,
           };
-          await updateIdentity(clusterName, identity);
-          queryClient.setQueryData(sourceIdentityKey, identity);
+          await saveIdentity(clusterName, identity);
           recordSuccess(
             "Source auth groups",
             <>
@@ -308,16 +319,15 @@ const EditClusterLinkPanel: FC = () => {
         }
         if (
           targetGroupsChanged &&
-          targetIdentityQuery.data &&
+          targetIdentity &&
           values.targetAuthGroups !== undefined
         ) {
           operation = "target auth groups update";
           const identity = {
-            ...targetIdentityQuery.data,
+            ...targetIdentity,
             groups: values.targetAuthGroups,
           };
-          await updateIdentity(targetClusterName, identity);
-          queryClient.setQueryData(targetIdentityKey, identity);
+          await saveIdentity(targetClusterName, identity);
           recordSuccess(
             "Target auth groups",
             <>
@@ -337,20 +347,8 @@ const EditClusterLinkPanel: FC = () => {
           ),
         );
       } finally {
-        void invalidateClusterLinkLists(queryClient, attemptedClusters);
-        void queryClient.invalidateQueries({
-          queryKey: [queryKeys.identities, clusterName],
-        });
-        void queryClient.invalidateQueries({
-          queryKey: [queryKeys.authGroups, clusterName],
-        });
-        if (hasAuthGroups && targetClusterName) {
-          void queryClient.invalidateQueries({
-            queryKey: [queryKeys.identities, targetClusterName],
-          });
-          void queryClient.invalidateQueries({
-            queryKey: [queryKeys.authGroups, targetClusterName],
-          });
+        if (linkClusters.length > 0) {
+          void invalidateClusterLinkQueries(queryClient, ...linkClusters);
         }
       }
     },
@@ -373,42 +371,38 @@ const EditClusterLinkPanel: FC = () => {
       values: {
         description: link.description ?? "",
         applyDescriptionToBoth: false,
-        sourceAuthGroups: sourceIdentityQuery.data
-          ? (sourceIdentityQuery.data.groups ?? [])
+        sourceAuthGroups: sourceIdentity
+          ? (sourceIdentity.groups ?? [])
           : undefined,
-        targetAuthGroups: targetIdentityQuery.data
-          ? (targetIdentityQuery.data.groups ?? [])
+        targetAuthGroups: targetIdentity
+          ? (targetIdentity.groups ?? [])
           : undefined,
       },
     });
     setEditedAuthGroups({ source: false, target: false });
     setError(null);
-  }, [
-    cluster,
-    link,
-    formik.resetForm,
-    sourceIdentityQuery.data,
-    targetIdentityQuery.data,
-  ]);
+  }, [cluster, link, formik.resetForm, sourceIdentity, targetIdentity]);
 
   useEffect(() => {
     if (
       formik.values.sourceAuthGroups === undefined &&
-      sourceIdentityQuery.isSuccess
+      sourceIdentity &&
+      !sourceIdentityError
     ) {
       void formik.setFieldValue(
         "sourceAuthGroups",
-        sourceIdentityQuery.data.groups ?? [],
+        sourceIdentity.groups ?? [],
         false,
       );
     }
     if (
       formik.values.targetAuthGroups === undefined &&
-      targetIdentityQuery.isSuccess
+      targetIdentity &&
+      !targetIdentityError
     ) {
       void formik.setFieldValue(
         "targetAuthGroups",
-        targetIdentityQuery.data.groups ?? [],
+        targetIdentity.groups ?? [],
         false,
       );
     }
@@ -416,10 +410,10 @@ const EditClusterLinkPanel: FC = () => {
     formik.values.sourceAuthGroups,
     formik.values.targetAuthGroups,
     formik.setFieldValue,
-    sourceIdentityQuery.isSuccess,
-    sourceIdentityQuery.data,
-    targetIdentityQuery.isSuccess,
-    targetIdentityQuery.data,
+    sourceIdentityError,
+    sourceIdentity,
+    targetIdentityError,
+    targetIdentity,
   ]);
 
   if (!cluster) {
@@ -453,8 +447,8 @@ const EditClusterLinkPanel: FC = () => {
             dependencies={[
               notify.notification,
               error,
-              sourceIdentityQuery.data,
-              targetIdentityQuery.data,
+              sourceIdentity,
+              targetIdentity,
               sourceAuthGroupsQuery.data,
               targetAuthGroupsQuery.data,
               formik.values.sourceAuthGroups,
@@ -488,11 +482,16 @@ const EditClusterLinkPanel: FC = () => {
                   target={{
                     clusterName: targetClusterName,
                     query: targetAuthGroupsQuery,
-                    identityQuery: targetIdentityQuery,
+                    identityGroups: {
+                      groups: targetIdentity?.groups ?? [],
+                      error: targetIdentityError,
+                      isPending:
+                        fingerprint.isPending || targetIdentities.isPending,
+                    },
                     unavailableReason: targetAuthGroupsUnavailableReason,
                     selectedGroups:
                       formik.values.targetAuthGroups ??
-                      targetIdentityQuery.data?.groups ??
+                      targetIdentity?.groups ??
                       [],
                     onChange: (groups) => {
                       setEditedAuthGroups((current) => ({
@@ -509,10 +508,14 @@ const EditClusterLinkPanel: FC = () => {
                         source: {
                           clusterName,
                           query: sourceAuthGroupsQuery,
-                          identityQuery: sourceIdentityQuery,
+                          identityGroups: {
+                            groups: sourceIdentity?.groups ?? [],
+                            error: sourceIdentityError,
+                            isPending: sourceIdentities.isPending,
+                          },
                           selectedGroups:
                             formik.values.sourceAuthGroups ??
-                            sourceIdentityQuery.data?.groups ??
+                            sourceIdentity?.groups ??
                             [],
                           onChange: (groups: string[]) => {
                             setEditedAuthGroups((current) => ({
