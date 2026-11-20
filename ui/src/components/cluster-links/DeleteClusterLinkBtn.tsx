@@ -1,42 +1,49 @@
 import {
-  CheckboxInput,
   ConfirmationButton,
   useToastNotification,
 } from "@canonical/react-components";
 import { useQueryClient } from "@tanstack/react-query";
-import { deleteClusterLink } from "api/clusters";
+import { deleteClusterLink } from "api/cluster-links";
 import type { FC } from "react";
 import { useState } from "react";
 import DsIcon from "components/DsIcon";
-import type { ClusterConnection } from "util/clusterLinks";
+import ClusterLinkTargetCheckbox from "components/cluster-links/ClusterLinkTargetCheckbox";
+import { useClusters } from "context/useClusters";
+import type { ResolvedClusterLink } from "types/cluster";
 import {
-  canRemoveTargetEnd,
-  hasTargetEnd,
+  canCleanUpTarget,
+  clusterLinkTargetPendingMessage,
+  findCluster,
+  hasTargetCleanup,
   invalidateClusterLinksAndIdentities,
   isBidirectional,
+  isClusterLinkTargetPending,
 } from "util/clusterLinks";
 
 interface Props {
-  entry: ClusterConnection;
+  resolvedLink: ResolvedClusterLink;
 }
 
-const DeleteClusterLinkBtn: FC<Props> = ({ entry }) => {
-  const { link, source, target } = entry;
+const DeleteClusterLinkBtn: FC<Props> = ({ resolvedLink }) => {
+  const { link, source_cluster: source, target_cluster } = resolvedLink;
+  const { data: clusters = [] } = useClusters();
+  const target = findCluster(clusters, target_cluster);
   const queryClient = useQueryClient();
   const toastNotification = useToastNotification();
   const [isLoading, setLoading] = useState(false);
   const [deleteBothEnds, setDeleteBothEnds] = useState(true);
-  const canCleanTarget = canRemoveTargetEnd(link, target);
+  const targetPending = isClusterLinkTargetPending(link);
+  const canCleanTarget = canCleanUpTarget(link, target);
   const targetToClean = deleteBothEnds && canCleanTarget ? target : undefined;
 
   const handleDelete = async (): Promise<void> => {
     setLoading(true);
     try {
-      await deleteClusterLink(source.name, link.name, !!targetToClean);
+      await deleteClusterLink(source, link.name, !!targetToClean);
       toastNotification.success(
         targetToClean && isBidirectional(link) ? (
           <>
-            Deleted cluster link between <strong>{source.name}</strong> and{" "}
+            Deleted cluster link between <strong>{source}</strong> and{" "}
             <strong>{targetToClean.name}</strong>.
           </>
         ) : (
@@ -53,7 +60,7 @@ const DeleteClusterLinkBtn: FC<Props> = ({ entry }) => {
     } finally {
       await invalidateClusterLinksAndIdentities(
         queryClient,
-        source.name,
+        source,
         link,
         targetToClean?.name,
       );
@@ -77,16 +84,20 @@ const DeleteClusterLinkBtn: FC<Props> = ({ entry }) => {
               This will permanently delete cluster link{" "}
               <strong>{link.name}</strong>. This action cannot be undone.
             </p>
-            {hasTargetEnd(link) &&
-              (canCleanTarget ? (
-                <CheckboxInput
+            {hasTargetCleanup(link) &&
+              (canCleanTarget || targetPending ? (
+                <ClusterLinkTargetCheckbox
                   id="delete-cluster-link-both-ends"
                   label={
                     isBidirectional(link)
                       ? "Delete links on both source and target cluster"
                       : "Also delete identity on the target cluster"
                   }
-                  checked={deleteBothEnds}
+                  unavailableReason={
+                    targetPending ? clusterLinkTargetPendingMessage : undefined
+                  }
+                  checked={!targetPending && deleteBothEnds}
+                  disabled={targetPending}
                   onChange={() => {
                     setDeleteBothEnds((value) => !value);
                   }}

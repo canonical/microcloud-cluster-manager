@@ -275,6 +275,21 @@ again:
 ./scripts/mcm-cluster-onboard.sh --re-register
 ```
 
+After creating a cluster link, use `--restart-lxd` to trigger an LXD link refresh in
+the selected running containers. This can populate a missing target UUID if the target
+is reachable and trusts the source. The command restarts LXD one container at a time
+and waits for each daemon to become ready.
+
+```bash
+./scripts/mcm-cluster-onboard.sh --restart-lxd --count 2
+```
+
+To re-enroll the selected clusters first, combine the two flags:
+
+```bash
+./scripts/mcm-cluster-onboard.sh --re-register --restart-lxd --count 2
+```
+
 Run `./scripts/mcm-cluster-onboard.sh --help` for all options.
 
 ## End-to-end (e2e) tests

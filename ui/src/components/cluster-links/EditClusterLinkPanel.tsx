@@ -14,15 +14,11 @@ import {
 } from "@canonical/react-components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchIdentities, updateIdentity } from "api/auth-identities";
-import {
-  fetchClusterCertificateFingerprint,
-  fetchClusterLinks,
-  fetchClusters,
-  updateClusterLink,
-} from "api/clusters";
+import { fetchClusterLinks, updateClusterLink } from "api/cluster-links";
+import { fetchClusterCertificateFingerprint } from "api/clusters";
 import { useAuthGroups } from "context/useAuthGroups";
 import { useClusterLinks } from "context/useClusterLinks";
-import { useCluster } from "context/useClusters";
+import { useCluster, useClusters } from "context/useClusters";
 import usePanelParams from "context/usePanelParams";
 import { queryKeys } from "util/queryKeys";
 import ClusterLinkForm from "components/forms/ClusterLinkForm";
@@ -32,12 +28,13 @@ import ClusterLinkRichChip from "pages/clusters/ClusterLinkRichChip";
 import { useFormik } from "formik";
 import type { ClusterLink } from "types/cluster";
 import {
+  clusterLinkTargetPendingMessage,
+  findCluster,
   findClusterLinkIdentity,
-  getLinkedCluster,
   getLinkIdentity,
-  getReverseLink,
   invalidateClusterLinkLists,
   isBidirectional,
+  isClusterLinkTargetPending,
   isUnidirectional,
 } from "util/clusterLinks";
 import { areSameArrays } from "util/helpers";
@@ -60,11 +57,10 @@ const EditClusterLinkPanel: FC = () => {
     isLoading: isLinksLoading,
     error: linksError,
   } = useClusterLinks(clusterName);
-  const { data: clusters = [] } = useQuery({
-    queryKey: [queryKeys.clusters],
-    queryFn: fetchClusters,
-  });
-  const link = clusterLinks.find((item) => item.name === linkName);
+  const { data: clusters = [] } = useClusters();
+  const resolvedLink = clusterLinks.find(({ link }) => link.name === linkName);
+  const link = resolvedLink?.link;
+  const targetPending = !!link && isClusterLinkTargetPending(link);
   const toastNotify = useToastNotification();
   const [error, setError] = useState<NotificationType | null>(null);
   const [editedAuthGroups, setEditedAuthGroups] = useState({
@@ -73,12 +69,35 @@ const EditClusterLinkPanel: FC = () => {
   });
   const queryClient = useQueryClient();
   const initializedLink = useRef<string | null>(null);
-  const targetCluster = link ? getLinkedCluster(link, clusters) : undefined;
+  const targetCluster = findCluster(
+    clusters,
+    resolvedLink?.target_cluster ?? null,
+  );
   const bidirectional = !!cluster && !!link && isBidirectional(link);
+  const canAttemptBidirectionalDescriptionUpdate =
+    !!cluster?.cluster_uuid &&
+    !!targetCluster?.tunnel_registered &&
+    !!targetCluster.cluster_uuid &&
+    link?.config?.["volatile.uuid"] === targetCluster.cluster_uuid;
+  let updateBothUnavailableReason: string | undefined;
+  if (targetPending) {
+    updateBothUnavailableReason = clusterLinkTargetPendingMessage;
+  } else if (!canAttemptBidirectionalDescriptionUpdate) {
+    updateBothUnavailableReason =
+      "Updating both links requires enrolled clusters and a registered target tunnel.";
+  }
   const hasAuthGroups =
     !!cluster && !!link && (bidirectional || isUnidirectional(link));
-  const targetClusterName = targetCluster?.name ?? "";
-  const canLoadTarget = hasAuthGroups && !!targetCluster?.tunnel_registered;
+  const targetClusterName = resolvedLink?.target_cluster ?? "";
+  const canLoadTargetAuthData =
+    hasAuthGroups && !targetPending && !!targetCluster?.tunnel_registered;
+  let targetAuthGroupsUnavailableReason: string | undefined;
+  if (targetPending) {
+    targetAuthGroupsUnavailableReason = clusterLinkTargetPendingMessage;
+  } else if (!canLoadTargetAuthData) {
+    targetAuthGroupsUnavailableReason =
+      "Editing auth groups requires an enrolled target cluster and a registered target tunnel.";
+  }
 
   const sourceIdentityKey = [
     queryKeys.identities,
@@ -127,11 +146,14 @@ const EditClusterLinkPanel: FC = () => {
       }
       return identity;
     },
-    enabled: canLoadTarget,
+    enabled: canLoadTargetAuthData,
   });
 
   const sourceAuthGroupsQuery = useAuthGroups(clusterName, bidirectional);
-  const targetAuthGroupsQuery = useAuthGroups(targetClusterName, canLoadTarget);
+  const targetAuthGroupsQuery = useAuthGroups(
+    targetClusterName,
+    canLoadTargetAuthData,
+  );
 
   const closePanel = () => {
     panelParams.clear();
@@ -154,7 +176,7 @@ const EditClusterLinkPanel: FC = () => {
       const attemptedClusters: string[] = [];
       const savedUpdates: string[] = [];
       let operation = "cluster link update";
-      const updateBoth = hasAuthGroups && values.applyDescriptionToBoth;
+      const updateBoth = bidirectional && values.applyDescriptionToBoth;
       const sourceGroupsChanged =
         bidirectional &&
         editedAuthGroups.source &&
@@ -193,7 +215,7 @@ const EditClusterLinkPanel: FC = () => {
         }
         if (
           targetGroupsChanged &&
-          (!canLoadTarget ||
+          (!canLoadTargetAuthData ||
             !targetIdentityQuery.isSuccess ||
             !targetAuthGroupsQuery.isSuccess)
         ) {
@@ -204,18 +226,21 @@ const EditClusterLinkPanel: FC = () => {
 
         let reverseLink: ClusterLink | undefined;
         if (updateBoth) {
-          if (!targetCluster?.tunnel_registered) {
-            throw new Error(
-              "The target cluster must be managed and have a registered tunnel to update both ends.",
-            );
+          if (!targetCluster || !canAttemptBidirectionalDescriptionUpdate) {
+            throw new Error(updateBothUnavailableReason);
           }
           const targetLinks = await fetchClusterLinks(targetCluster.name);
-          reverseLink = getReverseLink(targetLinks, cluster);
-          if (!reverseLink) {
+          const reverseLinks = targetLinks.filter(
+            ({ link }) =>
+              isBidirectional(link) &&
+              link.config?.["volatile.uuid"] === cluster.cluster_uuid,
+          );
+          if (reverseLinks.length !== 1) {
             throw new Error(
-              `No cluster link pointing back at ${cluster.name} found on cluster ${targetCluster.name}.`,
+              `Could not identify a unique reverse link on ${targetCluster.name} for ${cluster.name}.`,
             );
           }
+          reverseLink = reverseLinks[0].link;
         }
 
         operation = "source description update";
@@ -445,6 +470,7 @@ const EditClusterLinkPanel: FC = () => {
               name={link.name}
               descriptionField={formik.getFieldProps("description")}
               disabled={formik.isSubmitting}
+              updateBothUnavailableReason={updateBothUnavailableReason}
               applyDescriptionToBoth={formik.values.applyDescriptionToBoth}
               onApplyDescriptionToBothChange={() => {
                 void formik.setFieldValue(
@@ -463,9 +489,7 @@ const EditClusterLinkPanel: FC = () => {
                     clusterName: targetClusterName,
                     query: targetAuthGroupsQuery,
                     identityQuery: targetIdentityQuery,
-                    unavailableReason: canLoadTarget
-                      ? undefined
-                      : "The target cluster must be managed and have a registered tunnel to edit target auth groups.",
+                    unavailableReason: targetAuthGroupsUnavailableReason,
                     selectedGroups:
                       formik.values.targetAuthGroups ??
                       targetIdentityQuery.data?.groups ??

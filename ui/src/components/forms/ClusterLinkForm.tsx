@@ -1,13 +1,9 @@
 import type { FC, FormEventHandler, ReactNode } from "react";
-import {
-  CheckboxInput,
-  Form,
-  Input,
-  RadioInput,
-} from "@canonical/react-components";
+import { Form, Input, RadioInput } from "@canonical/react-components";
 import type { FieldInputProps } from "formik";
 import PanelSection from "components/PanelSection";
 import ResourceIcon from "components/ResourceIcon";
+import ClusterLinkTargetCheckbox from "components/cluster-links/ClusterLinkTargetCheckbox";
 import ClusterLinkName from "pages/clusters/ClusterLinkName";
 import type { ClusterLink } from "types/cluster";
 import { getLinkIconType, LINK_TYPES } from "util/clusterLinkTypes";
@@ -27,12 +23,14 @@ type Props = {
       targetSelector: ReactNode;
       addressControls?: ReactNode;
       targetClusterName?: never;
+      updateBothUnavailableReason?: never;
       applyDescriptionToBoth?: never;
       onApplyDescriptionToBothChange?: never;
     }
   | {
       mode: "edit";
       targetClusterName: string;
+      updateBothUnavailableReason?: string;
       applyDescriptionToBoth: boolean;
       onApplyDescriptionToBothChange: () => void;
       onTypeChange?: never;
@@ -54,6 +52,7 @@ const ClusterLinkForm: FC<Props> = ({
   targetSelector,
   addressControls,
   targetClusterName,
+  updateBothUnavailableReason,
   applyDescriptionToBoth,
   onApplyDescriptionToBothChange,
 }) => {
@@ -121,11 +120,15 @@ const ClusterLinkForm: FC<Props> = ({
           {...descriptionField}
         />
         {mode === "edit" && type === "bidirectional" && (
-          <CheckboxInput
+          <ClusterLinkTargetCheckbox
+            unavailableReason={updateBothUnavailableReason}
             className="cluster-link-address-checkbox"
             label="Apply change in both source and target clusters"
             checked={applyDescriptionToBoth}
-            disabled={disabled}
+            disabled={
+              disabled ||
+              (!!updateBothUnavailableReason && !applyDescriptionToBoth)
+            }
             onChange={onApplyDescriptionToBothChange}
           />
         )}
