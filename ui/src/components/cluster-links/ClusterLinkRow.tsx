@@ -1,4 +1,5 @@
 import { Icon, Tooltip } from "@canonical/react-components";
+import { Link } from "react-router-dom";
 import type {
   MainTableHeader,
   MainTableRow,
@@ -10,12 +11,11 @@ import {
   isClusterLinkTargetPending,
 } from "util/clusterLinks";
 import ClusterLinkTypeChip from "components/cluster-links/ClusterLinkTypeChip";
-import ClusterRichChip from "pages/clusters/ClusterRichChip";
 import ActionsList from "components/ActionsList";
 import EditClusterLinkBtn from "components/cluster-links/EditClusterLinkBtn";
 import DeleteClusterLinkBtn from "components/cluster-links/DeleteClusterLinkBtn";
-import ClusterLinkAddressesCell from "./ClusterLinkAddressesCell";
-import ClusterLinkUsedByCell from "./ClusterLinkUsedByCell";
+import ClusterLinkAddressesCell from "components/cluster-links/ClusterLinkAddressesCell";
+import ClusterLinkUsedByCell from "components/cluster-links/ClusterLinkUsedByCell";
 
 export const clusterLinkHeaders: MainTableHeader[] = [
   {
@@ -99,10 +99,12 @@ const getClusterLinkRow = (
         content: (
           <>
             {resolvedLink.target_cluster ? (
-              <ClusterRichChip
-                clusterName={resolvedLink.target_cluster}
-                hasTitle={false}
-              />
+              <Link
+                to={`/ui/cluster/${encodeURIComponent(resolvedLink.target_cluster)}/cluster-links`}
+                className="u-truncate"
+              >
+                {resolvedLink.target_cluster}
+              </Link>
             ) : (
               <Tooltip
                 message={

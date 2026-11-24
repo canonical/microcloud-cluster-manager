@@ -59,6 +59,7 @@ export interface ClusterLink {
     "volatile.pending_address"?: string;
     "volatile.pending_certificate"?: string;
   };
+  has_onward_cluster_links?: boolean;
 }
 
 // A cluster link with the name of its source cluster, the managed cluster it
