@@ -17,6 +17,7 @@ import SelectableMainTable from "components/SelectableMainTable";
 import RevokeTokenBtn from "pages/clusters/actions/RevokeTokenBtn";
 import EnrollClusterBtn from "pages/clusters/actions/EnrollClusterBtn";
 import useSortTableData from "context/useSortTableData";
+import ActionsList from "components/ActionsList";
 
 interface Props {
   processingNames: string[];
@@ -100,7 +101,13 @@ const ClusterListTokens: FC<Props> = ({
           role: "cell",
         },
         {
-          content: <RevokeTokenBtn token={token} />,
+          content: (
+            <div className="u-table-cell-padding-overlap">
+              <ActionsList
+                items={[<RevokeTokenBtn token={token} key="revoke" />]}
+              />
+            </div>
+          ),
           className: "u-align--right actions",
           role: "cell",
         },
