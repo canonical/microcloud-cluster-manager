@@ -4,8 +4,8 @@ import {
   ScrollableTable,
 } from "@canonical/react-components";
 import classnames from "classnames";
+import ModifiedIcon from "components/forms/ModifiedIcon";
 import SelectableMainTable from "components/SelectableMainTable";
-import StatusIcon from "components/StatusIcon";
 import PermissionGroupsFilter from "pages/clusters/PermissionGroupsFilter";
 import type { LxdAuthGroup } from "types/permissions";
 import { pluralize } from "util/helpers";
@@ -122,7 +122,7 @@ const GroupSelection: FC<Props> = ({
         },
         {
           content: modifiedGroups.has(group.name) && (
-            <StatusIcon tone="information" />
+            <ModifiedIcon title={parentItemName ? modifiedTitle : undefined} />
           ),
           role: "cell",
           "aria-label": "Modified status",
