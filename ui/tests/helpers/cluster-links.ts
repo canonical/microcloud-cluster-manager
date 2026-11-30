@@ -14,14 +14,11 @@ export const createClusterLink = async (
   targetCluster: string,
 ): Promise<void> => {
   await page.getByRole("button", { name: "Create cluster link" }).click();
-  const source = page.getByLabel("Source", { exact: true });
-  const sourceTag = await source.evaluate((el) => el.tagName);
-  if (sourceTag === "SELECT") {
-    await source.selectOption(sourceCluster);
-  } else {
-    await expect(source).toHaveValue(sourceCluster);
-  }
-  await page.getByLabel("Target").selectOption(targetCluster);
+  const source = page.getByRole("textbox", { name: "Source", exact: true });
+  await expect(source).toHaveValue(sourceCluster);
+  await page
+    .getByRole("combobox", { name: "Target cluster", exact: true })
+    .selectOption(targetCluster);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(
     page.getByText(`Created cluster link ${targetCluster}-link`),
