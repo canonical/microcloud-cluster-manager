@@ -81,18 +81,10 @@ const getClusterLinkRow = (
         role: "rowheader",
         className: "name",
         title: entry.link.name,
-        content: (
-          <Link
-            to={`/ui/cluster/${encodeURIComponent(entry.source.name)}/cluster-links`}
-            className="u-truncate"
-          >
-            {entry.link.name}
-          </Link>
-        ),
+        content: <span className="u-truncate">{entry.link.name}</span>,
       },
       {
         className: "type",
-        title: entry.link.type,
         "aria-label": "Link type",
         content: <ClusterLinkTypeChip type={entry.link.type} />,
       },
