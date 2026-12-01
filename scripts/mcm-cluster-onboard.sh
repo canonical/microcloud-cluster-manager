@@ -48,6 +48,7 @@ TIMEOUT=600
 VERBOSE=0
 NUKE=0
 REREGISTER=0
+RESTART_LXD=0
 SEQUENTIAL=0
 PROVISION_ONLY=0
 
@@ -72,7 +73,7 @@ Creates single-node MicroCloud clusters in LXD containers and enrolls each of th
 the Cluster Manager running on this machine.
 
 Options:
-  -n, --count NUM              Number of containers to create or delete.
+  -n, --count NUM              Number of containers to select.
                                Each container is a single-node MicroCloud cluster.
                                (default: ${COUNT})
       --instance-prefix PREFIX
@@ -81,6 +82,8 @@ Options:
       --re-register            Remove existing Cluster Manager enrollments with
                                'microcloud cluster-manager delete --force' and enroll the
                                clusters again.
+      --restart-lxd            Restart LXD in the selected running containers one at a time
+                               to trigger a refresh of existing cluster links.
       --provision-only         Set up the clusters but do not enroll them. Enroll them
                                yourself with 'microcloud cluster-manager join'.
       --microcloud-channel CHANNEL
@@ -93,9 +96,10 @@ Options:
 The containers are named ${INSTANCE_PREFIX}-01, ${INSTANCE_PREFIX}-02, ... in the ${PROJECT} project.
 An existing container is reused, and clusters that are already enrolled are left as is.
 Use --re-register to enroll clusters that are already enrolled again.
+Use --restart-lxd after link activation. On its own, it skips provisioning and enrollment.
+Combine --re-register and --restart-lxd to re-enroll all selected clusters before restarting LXD.
 Use --nuke with the same --instance-prefix and --count to remove the containers, including their data.
-Missing containers are skipped.
-The project and the Cluster Manager records are kept.
+When deleting, missing containers are skipped and the project and Cluster Manager records are kept.
 EOF
 }
 
@@ -137,6 +141,10 @@ parse_args() {
         REREGISTER=1
         shift
         ;;
+      --restart-lxd)
+        RESTART_LXD=1
+        shift
+        ;;
       --provision-only)
         PROVISION_ONLY=1
         shift
@@ -160,6 +168,12 @@ parse_args() {
         ;;
     esac
   done
+
+  if [ "${RESTART_LXD}" -eq 1 ] &&
+    { [ "${NUKE}" -eq 1 ] || [ "${PROVISION_ONLY}" -eq 1 ]; }; then
+    log_error "--restart-lxd cannot be combined with --nuke or --provision-only"
+    exit 1
+  fi
 
   if ! [[ "${COUNT}" =~ ^[0-9]+$ ]] || [ "${COUNT}" -lt 1 ]; then
     log_error "--count must be a positive integer, got '${COUNT}'"
@@ -631,6 +645,24 @@ configure_instance_admin_group() {
   fi
 }
 
+restart_instance_lxd() {
+  local name="$1"
+  local output
+
+  log "Restarting LXD in ${name} to refresh existing cluster links"
+  if ! output="$(run_in_instance "${name}" -- snap restart lxd.daemon 2>&1)"; then
+    log_error "Failed to restart LXD in ${name}: ${output}"
+    return 1
+  fi
+
+  if ! output="$(run_in_instance "${name}" -- lxd waitready --timeout "${TIMEOUT}" 2>&1)"; then
+    log_error "LXD did not become ready in ${name}: ${output}"
+    return 1
+  fi
+
+  log "LXD is ready in ${name}"
+}
+
 # enroll_cluster joins the MicroCloud running in the container to the Cluster Manager and
 # enables the reverse tunnel.
 enroll_cluster() {
@@ -836,6 +868,10 @@ run_parallel() {
 # ==============================================================================
 # Orchestration
 
+restart_lxd_instances() {
+  SEQUENTIAL=1 run_parallel "restart LXD in the selected containers" restart_instance_lxd "$@"
+}
+
 main() {
   trap cleanup_work_dir EXIT
 
@@ -850,6 +886,12 @@ main() {
   if [ "${NUKE}" -eq 1 ]; then
     nuke_instances "${instances[@]}"
     return $?
+  fi
+
+  if [ "${RESTART_LXD}" -eq 1 ] && [ "${REREGISTER}" -eq 0 ]; then
+    WORK_DIR="$(mktemp -d -t lxd-container-setup-XXXXXX)" || exit 1
+    restart_lxd_instances "${instances[@]}"
+    return 0
   fi
 
   if [ ! -x "${CLI_BIN}" ]; then
@@ -913,6 +955,10 @@ main() {
       exit 1
     fi
   done
+
+  if [ "${RESTART_LXD}" -eq 1 ]; then
+    restart_lxd_instances "${instances[@]}"
+  fi
 
   log "${#instances[@]} cluster(s) enrolled with the Cluster Manager:"
   for name in "${instances[@]}"; do

@@ -14,7 +14,7 @@ import { useFormik } from "formik";
 import NotificationRow from "components/NotificationRow";
 import usePanelParams from "context/usePanelParams";
 import { useCluster } from "context/useClusters";
-import { createClusterLink } from "api/clusters";
+import { createClusterLink } from "api/cluster-links";
 import type { ClusterLink, ClusterLinkPost } from "types/cluster";
 import * as Yup from "yup";
 import ClusterSelector from "components/ClusterSelector";
