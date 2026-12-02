@@ -3,7 +3,6 @@ import type {
   MainTableHeader,
   MainTableRow,
 } from "@canonical/react-components/dist/components/MainTable/MainTable";
-import { Link } from "react-router-dom";
 import type { ResolvedClusterLink } from "types/cluster";
 import {
   getClusterLinkId,
@@ -88,20 +87,10 @@ const getClusterLinkRow = (
         role: "rowheader",
         className: "name",
         title: resolvedLink.link.name,
-        content: (
-          <>
-            <Link
-              to={`/ui/cluster/${encodeURIComponent(resolvedLink.source_cluster)}/cluster-links`}
-              className="u-truncate"
-            >
-              {resolvedLink.link.name}
-            </Link>
-          </>
-        ),
+        content: <span className="u-truncate">{resolvedLink.link.name}</span>,
       },
       {
         className: "type",
-        title: resolvedLink.link.type,
         "aria-label": "Link type",
         content: <ClusterLinkTypeChip type={resolvedLink.link.type} />,
       },

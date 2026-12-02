@@ -27,20 +27,9 @@ export const createClusterLink = async (
   ).toBeVisible();
 };
 
-// Link names are only unique per source cluster, so match on both.
-const getClusterLinkRow = (
-  page: Page,
-  linkName: string,
-  sourceCluster: string,
-): Locator =>
+const getClusterLinkRow = (page: Page, linkName: string): Locator =>
   page.getByRole("row").filter({
-    has: page
-      .getByRole("link", { name: linkName, exact: true })
-      .and(
-        page.locator(
-          `[href="/ui/cluster/${encodeURIComponent(sourceCluster)}/cluster-links"]`,
-        ),
-      ),
+    has: page.getByRole("rowheader", { name: linkName, exact: true }),
   });
 
 export const editClusterLink = async (
@@ -48,7 +37,7 @@ export const editClusterLink = async (
   linkName: string,
   sourceCluster: string,
 ): Promise<void> => {
-  const row = getClusterLinkRow(page, linkName, sourceCluster);
+  const row = getClusterLinkRow(page, linkName);
   await row
     .getByRole("button", { name: `Edit cluster link ${linkName}` })
     .click();
@@ -63,9 +52,8 @@ export const editClusterLink = async (
 export const deleteClusterLinkOnSource = async (
   page: Page,
   linkName: string,
-  sourceCluster: string,
 ): Promise<void> => {
-  const row = getClusterLinkRow(page, linkName, sourceCluster);
+  const row = getClusterLinkRow(page, linkName);
   await row
     .getByRole("button", { name: `Delete cluster link ${linkName}` })
     .click();
