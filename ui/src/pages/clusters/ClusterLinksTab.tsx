@@ -10,11 +10,11 @@ interface Props {
 }
 
 const ClusterLinksTab: FC<Props> = ({ cluster }) => {
-  const {
-    data: clusterLinks,
-    error,
-    isLoading,
-  } = useClusterLinks(cluster.name, cluster.tunnel_registered);
+  const { data, error, isLoading } = useClusterLinks(
+    cluster.name,
+    cluster.tunnel_registered,
+  );
+  const clusterLinks = data?.cluster_links;
 
   if (isLoading) {
     return (

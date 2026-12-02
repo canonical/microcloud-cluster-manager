@@ -1,26 +1,28 @@
 import type { LxdApiResponse } from "types/apiResponse";
 import type {
-  ClusterLinkList,
-  ClusterLinkState,
-  ResolvedClusterLink,
-} from "types/cluster";
+  McmClusterLinkList,
+  LxdClusterLinkState,
+} from "types/cluster-link";
 import { handleResponse } from "util/helpers";
 
 export const fetchClusterLinks = async (
-  cluster: string,
-): Promise<ResolvedClusterLink[]> => {
+  cluster?: string,
+): Promise<McmClusterLinkList> => {
   const params = new URLSearchParams();
-  params.set("cluster", cluster);
 
-  const { cluster_links, errors } = await fetch(
-    `/1.0/cluster-links?${params.toString()}`,
-  )
-    .then(handleResponse)
-    .then((data) => (data as LxdApiResponse<ClusterLinkList>).metadata);
-  if (errors.length > 0) {
-    throw new Error(errors[0].error);
+  if (cluster === undefined) {
+    params.set("all-clusters", "true");
+  } else {
+    params.set("cluster", cluster);
   }
-  return cluster_links;
+
+  const result = await fetch(`/1.0/cluster-links?${params.toString()}`)
+    .then(handleResponse)
+    .then((data) => (data as LxdApiResponse<McmClusterLinkList>).metadata);
+  if (cluster !== undefined && result.errors.length > 0) {
+    throw new Error(result.errors[0].error);
+  }
+  return result;
 };
 
 export const createClusterLink = async (
@@ -81,11 +83,11 @@ export const deleteClusterLink = async (
 export const fetchClusterLinkState = async (
   remoteClusterName: string,
   linkName: string,
-): Promise<ClusterLinkState> => {
+): Promise<LxdClusterLinkState> => {
   const params = new URLSearchParams({ cluster: remoteClusterName });
   return fetch(
     `/1.0/cluster-links/${encodeURIComponent(linkName)}/state?${params.toString()}`,
   )
     .then(handleResponse)
-    .then((data) => (data as LxdApiResponse<ClusterLinkState>).metadata);
+    .then((data) => (data as LxdApiResponse<LxdClusterLinkState>).metadata);
 };

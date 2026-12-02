@@ -3,14 +3,18 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import DocLink from "components/DocLink";
 import PanelSection from "components/PanelSection";
 import ClusterAuthGroupSelector from "pages/clusters/ClusterAuthGroupSelector";
-import type { LxdAuthGroup, LxdIdentity } from "types/permissions";
+import type { LxdAuthGroup } from "types/permissions";
 
 export interface ClusterAuthGroupSelection {
   clusterName: string;
   query: UseQueryResult<LxdAuthGroup[]>;
   selectedGroups: string[];
   onChange: (groups: string[]) => void;
-  identityQuery?: UseQueryResult<LxdIdentity>;
+  identityGroups?: {
+    groups: string[];
+    error: Error | null;
+    isPending: boolean;
+  };
   unavailableReason?: string;
 }
 

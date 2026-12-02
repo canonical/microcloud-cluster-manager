@@ -5,11 +5,12 @@ import CreateClusterLinkBtn from "components/cluster-links/CreateClusterLinkBtn"
 import getClusterLinkRow, {
   clusterLinkHeaders,
 } from "components/cluster-links/ClusterLinkRow";
-import type { Cluster, ResolvedClusterLink } from "types/cluster";
+import type { Cluster } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
 
 interface Props {
   cluster: Cluster;
-  clusterLinks: ResolvedClusterLink[];
+  clusterLinks: McmClusterLink[];
 }
 
 const ClusterLinksTable: FC<Props> = ({ cluster, clusterLinks }) => {

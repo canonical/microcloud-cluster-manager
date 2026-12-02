@@ -15,7 +15,7 @@ import NotificationRow from "components/NotificationRow";
 import usePanelParams from "context/usePanelParams";
 import { useCluster } from "context/useClusters";
 import { createClusterLink } from "api/cluster-links";
-import type { ClusterLink, ClusterLinkPost } from "types/cluster";
+import type { ClusterLinkType, McmClusterLinkPost } from "types/cluster-link";
 import * as Yup from "yup";
 import ClusterSelector from "components/ClusterSelector";
 import ClusterLinkForm from "components/forms/ClusterLinkForm";
@@ -23,7 +23,8 @@ import { useAuthGroups } from "context/useAuthGroups";
 import ClusterLinkAuthGroupsSection from "pages/clusters/ClusterLinkAuthGroupsSection";
 import ClusterLinkRichChip from "pages/clusters/ClusterLinkRichChip";
 import {
-  invalidateClusterLinksAndIdentities,
+  invalidateClusterIdentityQueries,
+  invalidateClusterLinkQueries,
   isBidirectional,
   isPublic,
   isUnidirectional,
@@ -32,7 +33,7 @@ import {
 interface CreateClusterLinkFormValues {
   sourceCluster: string;
   targetCluster: string;
-  type: ClusterLink["type"];
+  type: ClusterLinkType;
   useDifferentTargetAddress: boolean;
   targetAddress: string;
   name: string;
@@ -67,19 +68,19 @@ const CreateClusterLinkPanel: FC = () => {
       return;
     }
 
-    const payload: ClusterLinkPost = {
+    const bidirectional = isBidirectional(values.type);
+    const publicLink = isPublic(values.type);
+    const payload: McmClusterLinkPost = {
       target_cluster: values.targetCluster,
       name: values.name.trim(),
       description: values.description,
       type: values.type,
-      source_auth_groups: isBidirectional(values)
-        ? values.sourceAuthGroups
-        : [],
+      source_auth_groups: bidirectional ? values.sourceAuthGroups : [],
     };
-    if (!isPublic(values)) {
+    if (!publicLink) {
       payload.target_auth_groups = values.targetAuthGroups;
     }
-    if (isPublic(values) && values.useDifferentTargetAddress) {
+    if (publicLink && values.useDifferentTargetAddress) {
       payload.remote_address = values.targetAddress;
     }
 
@@ -102,12 +103,25 @@ const CreateClusterLinkPanel: FC = () => {
         notify.failure("Failure creating cluster link.", error);
       })
       .finally(() => {
-        void invalidateClusterLinksAndIdentities(
-          queryClient,
-          values.sourceCluster,
-          payload,
-          values.targetCluster,
-        );
+        const linkClusters = bidirectional
+          ? [values.sourceCluster, values.targetCluster]
+          : [values.sourceCluster];
+        void invalidateClusterLinkQueries(queryClient, ...linkClusters);
+
+        if (bidirectional) {
+          void invalidateClusterIdentityQueries(
+            queryClient,
+            values.sourceCluster,
+            values.sourceAuthGroups.length > 0,
+          );
+        }
+        if (!publicLink) {
+          void invalidateClusterIdentityQueries(
+            queryClient,
+            values.targetCluster,
+            values.targetAuthGroups.length > 0,
+          );
+        }
       });
   };
 
@@ -148,17 +162,18 @@ const CreateClusterLinkPanel: FC = () => {
 
   const targetAuthGroupsQuery = useAuthGroups(
     formik.values.targetCluster,
-    Boolean(formik.values.targetCluster) && !isPublic(formik.values),
+    Boolean(formik.values.targetCluster) && !isPublic(formik.values.type),
   );
   const sourceAuthGroupsQuery = useAuthGroups(
     formik.values.sourceCluster,
-    Boolean(formik.values.sourceCluster) && isBidirectional(formik.values),
+    Boolean(formik.values.sourceCluster) && isBidirectional(formik.values.type),
   );
 
   const areAuthGroupsReady =
-    isPublic(formik.values) ||
+    isPublic(formik.values.type) ||
     (targetAuthGroupsQuery.isSuccess &&
-      (!isBidirectional(formik.values) || sourceAuthGroupsQuery.isSuccess));
+      (!isBidirectional(formik.values.type) ||
+        sourceAuthGroupsQuery.isSuccess));
 
   const resetTargetAddress = (resetAddressToggle = true) => {
     if (resetAddressToggle) {
@@ -178,7 +193,7 @@ const CreateClusterLinkPanel: FC = () => {
     !areAuthGroupsReady ||
     isAlternateTargetAddressInvalid;
 
-  if (!cluster) {
+  if (clusterName && !cluster) {
     return null;
   }
 
@@ -196,7 +211,7 @@ const CreateClusterLinkPanel: FC = () => {
           >
             <ClusterLinkForm
               mode="create"
-              sourceClusterName={cluster.name}
+              sourceClusterName={cluster?.name ?? clusterName}
               type={formik.values.type}
               name={formik.values.name}
               descriptionField={formik.getFieldProps("description")}
@@ -212,6 +227,27 @@ const CreateClusterLinkPanel: FC = () => {
                 e.preventDefault();
                 void formik.submitForm();
               }}
+              sourceSelector={
+                clusterName ? undefined : (
+                  <ClusterSelector
+                    value={formik.values.sourceCluster}
+                    setValue={(value) => {
+                      void formik.setValues({
+                        ...formik.values,
+                        sourceCluster: value,
+                        sourceAuthGroups: [],
+                      });
+                    }}
+                    ignoreOptions={[formik.values.targetCluster]}
+                    selectProps={{
+                      id: "source-cluster",
+                      label: "Source",
+                      "aria-label": "Source cluster",
+                      disabled: formik.isSubmitting,
+                    }}
+                  />
+                )
+              }
               targetSelector={
                 <div>
                   <label htmlFor="target-cluster">Target</label>
@@ -237,7 +273,7 @@ const CreateClusterLinkPanel: FC = () => {
                 </div>
               }
               addressControls={
-                isPublic(formik.values) && (
+                isPublic(formik.values.type) && (
                   <>
                     <CheckboxInput
                       id="use-different-target-address"
@@ -282,8 +318,8 @@ const CreateClusterLinkPanel: FC = () => {
                 )
               }
             >
-              {(isBidirectional(formik.values) ||
-                isUnidirectional(formik.values)) && (
+              {(isBidirectional(formik.values.type) ||
+                isUnidirectional(formik.values.type)) && (
                 <ClusterLinkAuthGroupsSection
                   target={{
                     clusterName: formik.values.targetCluster,
@@ -294,7 +330,7 @@ const CreateClusterLinkPanel: FC = () => {
                     },
                   }}
                   disabled={formik.isSubmitting}
-                  {...(isBidirectional(formik.values)
+                  {...(isBidirectional(formik.values.type)
                     ? {
                         isBidirectional: true,
                         source: {

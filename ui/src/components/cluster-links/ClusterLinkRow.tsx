@@ -4,7 +4,7 @@ import type {
   MainTableRow,
 } from "@canonical/react-components/dist/components/MainTable/MainTable";
 import { Link } from "react-router-dom";
-import type { ResolvedClusterLink } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
 import {
   getClusterLinkId,
   getClusterLinkSortData,
@@ -73,45 +73,45 @@ export const clusterLinkHeaders: MainTableHeader[] = [
 ];
 
 const getClusterLinkRow = (
-  resolvedLink: ResolvedClusterLink,
+  clusterLink: McmClusterLink,
 ): MainTableRow & {
   columns: NonNullable<MainTableRow["columns"]>;
 } => {
-  const id = getClusterLinkId(resolvedLink);
-  const targetPending = isClusterLinkTargetPending(resolvedLink.link);
+  const id = getClusterLinkId(clusterLink);
+  const targetPending = isClusterLinkTargetPending(clusterLink);
   return {
     key: id,
     className: "cluster-link-row",
-    sortData: getClusterLinkSortData(resolvedLink),
+    sortData: getClusterLinkSortData(clusterLink),
     columns: [
       {
         role: "rowheader",
         className: "name",
-        title: resolvedLink.link.name,
+        title: clusterLink.link.name,
         content: (
           <>
             <Link
-              to={`/ui/cluster/${encodeURIComponent(resolvedLink.source_cluster)}/cluster-links`}
+              to={`/ui/cluster/${encodeURIComponent(clusterLink.source_cluster)}/cluster-links`}
               className="u-truncate"
             >
-              {resolvedLink.link.name}
+              {clusterLink.link.name}
             </Link>
           </>
         ),
       },
       {
         className: "type",
-        title: resolvedLink.link.type,
+        title: clusterLink.link.type,
         "aria-label": "Link type",
-        content: <ClusterLinkTypeChip type={resolvedLink.link.type} />,
+        content: <ClusterLinkTypeChip type={clusterLink.link.type} />,
       },
       {
         className: "target",
         content: (
           <>
-            {resolvedLink.target_cluster ? (
+            {clusterLink.target_cluster ? (
               <ClusterRichChip
-                clusterName={resolvedLink.target_cluster}
+                clusterName={clusterLink.target_cluster}
                 hasTitle={false}
               />
             ) : (
@@ -138,10 +138,10 @@ const getClusterLinkRow = (
       },
       {
         className: "description",
-        title: resolvedLink.link.description,
-        content: resolvedLink.link.description ? (
+        title: clusterLink.link.description,
+        content: clusterLink.link.description ? (
           <div className="cluster-link-description">
-            {resolvedLink.link.description}
+            {clusterLink.link.description}
           </div>
         ) : (
           "–"
@@ -149,11 +149,11 @@ const getClusterLinkRow = (
       },
       {
         className: "used-by u-align--right",
-        content: <ClusterLinkUsedByCell link={resolvedLink.link} />,
+        content: <ClusterLinkUsedByCell clusterLink={clusterLink} />,
       },
       {
         className: "addresses",
-        content: <ClusterLinkAddressesCell resolvedLink={resolvedLink} />,
+        content: <ClusterLinkAddressesCell clusterLink={clusterLink} />,
       },
       {
         className: "u-align--right actions",
@@ -162,12 +162,11 @@ const getClusterLinkRow = (
           <ActionsList
             items={[
               <EditClusterLinkBtn
-                cluster={resolvedLink.source_cluster}
-                link={resolvedLink.link}
+                clusterLink={clusterLink}
                 hasLabel={false}
                 key="edit"
               />,
-              <DeleteClusterLinkBtn resolvedLink={resolvedLink} key="delete" />,
+              <DeleteClusterLinkBtn clusterLink={clusterLink} key="delete" />,
             ]}
           />
         ),

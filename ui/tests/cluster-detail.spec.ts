@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import {
   ensureClusterExists,
-  goToClusterDetail,
+  visitClusterDetail,
   setClusterConfig,
   randomSeedClusterName,
 } from "./helpers/remote-clusters";
@@ -44,7 +44,7 @@ test.describe("Cluster Description", () => {
   test("should add description to cluster without one", async ({ page }) => {
     const cluster = randomSeedClusterName();
     await ensureClusterExists(page, cluster);
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page
       .getByRole("button", { name: "Add description", exact: true })
       .click();
@@ -70,7 +70,7 @@ test.describe("Cluster Description", () => {
 
   test("should cancel description edit", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page
       .getByRole("button", { name: "Add description", exact: true })
       .click();
@@ -85,7 +85,7 @@ test.describe("Cluster Description", () => {
 test.describe("Cluster Monitoring", () => {
   test("should display heartbeat information", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await expect(
       page.getByText("Since last heartbeat", { exact: true }),
     ).toBeVisible();
@@ -95,13 +95,13 @@ test.describe("Cluster Monitoring", () => {
 test.describe("Cluster Usage Statistics", () => {
   test("should display total memory usage", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await expect(page.getByText("Total memory", { exact: true })).toBeVisible();
   });
 
   test("should display total storage usage", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await expect(page.getByText("Total storage")).toBeVisible();
   });
 });
@@ -109,7 +109,7 @@ test.describe("Cluster Usage Statistics", () => {
 test.describe("Storage Details", () => {
   test("should display storage pool details modal", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByText("View details", { exact: true }).click();
     await expect(
       page.getByText("Storage pool details", { exact: true }),
@@ -118,7 +118,7 @@ test.describe("Storage Details", () => {
 
   test("should close storage details modal", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByText("View details", { exact: true }).click();
     await page.getByRole("button", { name: "Close" }).click();
     await expect(
@@ -130,7 +130,7 @@ test.describe("Storage Details", () => {
 test.describe("Cluster Members", () => {
   test("should display cluster members graph", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     const container = page.locator(".cluster-detail-doughnut-graph", {
       has: page.getByText(/\d+\s+members$/),
     });
@@ -141,7 +141,7 @@ test.describe("Cluster Members", () => {
 test.describe("Cluster Instances", () => {
   test("should display cluster instances graph", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     const container = page.locator(".cluster-detail-doughnut-graph", {
       has: page.getByText(/\d+\s+instances$/),
     });
@@ -152,7 +152,7 @@ test.describe("Cluster Instances", () => {
 test.describe("Navigation and UI", () => {
   test("should navigate back to clusters list", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByRole("link", { name: "Clusters", exact: true }).click();
     await expect(page).toHaveURL(/.*\/clusters$/);
   });
@@ -178,7 +178,7 @@ test.describe("Cluster links tab", () => {
     page,
   }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByRole("tab", { name: "Cluster links" }).click();
     await expect(page).toHaveURL(
       new RegExp(`.*/ui/cluster/${cluster}/cluster-links$`),
@@ -266,7 +266,7 @@ test.describe("Cluster links tab", () => {
 test.describe("Cluster Removal", () => {
   test("should remove cluster with confirmation", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await page
       .getByRole("button", { name: "Confirm remove", exact: true })
@@ -276,7 +276,7 @@ test.describe("Cluster Removal", () => {
 
   test("should cancel cluster removal", async ({ page }) => {
     const cluster = randomSeedClusterName();
-    await goToClusterDetail(page, cluster);
+    await visitClusterDetail(page, cluster);
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`.*/cluster/${cluster}`));

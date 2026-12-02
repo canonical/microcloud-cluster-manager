@@ -5,10 +5,11 @@ import { fetchIdentities } from "api/auth-identities";
 
 export const useClusterIdentities = (
   clusterName: string,
+  enabled = true,
 ): UseQueryResult<LxdIdentity[]> => {
   return useQuery({
-    queryKey: [queryKeys.clusters, clusterName, queryKeys.identities],
+    queryKey: [queryKeys.clusters, queryKeys.identities, clusterName],
     queryFn: async () => fetchIdentities(clusterName),
-    enabled: !!clusterName,
+    enabled: !!clusterName && enabled,
   });
 };

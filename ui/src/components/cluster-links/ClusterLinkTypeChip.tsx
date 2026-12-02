@@ -2,10 +2,10 @@ import { Tooltip } from "@canonical/react-components";
 import type { FC } from "react";
 import ResourceIcon from "components/ResourceIcon";
 import { getLinkIconType, LINK_TYPES } from "util/clusterLinkTypes";
-import type { ClusterLink } from "types/cluster";
+import type { ClusterLinkType } from "types/cluster-link";
 
 interface Props {
-  type: ClusterLink["type"];
+  type: ClusterLinkType;
 }
 
 const ClusterLinkTypeChip: FC<Props> = ({ type }) => {

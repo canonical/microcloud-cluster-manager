@@ -5,12 +5,12 @@ import PanelSection from "components/PanelSection";
 import ResourceIcon from "components/ResourceIcon";
 import ClusterLinkTargetCheckbox from "components/cluster-links/ClusterLinkTargetCheckbox";
 import ClusterLinkName from "pages/clusters/ClusterLinkName";
-import type { ClusterLink } from "types/cluster";
+import type { ClusterLinkType } from "types/cluster-link";
 import { getLinkIconType, LINK_TYPES } from "util/clusterLinkTypes";
 
 type Props = {
   sourceClusterName: string;
-  type: ClusterLink["type"];
+  type: ClusterLinkType;
   name: string;
   descriptionField: FieldInputProps<string>;
   disabled: boolean;
@@ -19,7 +19,8 @@ type Props = {
 } & (
   | {
       mode: "create";
-      onTypeChange: (type: ClusterLink["type"]) => void;
+      onTypeChange: (type: ClusterLinkType) => void;
+      sourceSelector?: ReactNode;
       targetSelector: ReactNode;
       addressControls?: ReactNode;
       targetClusterName?: never;
@@ -34,6 +35,7 @@ type Props = {
       applyDescriptionToBoth: boolean;
       onApplyDescriptionToBothChange: () => void;
       onTypeChange?: never;
+      sourceSelector?: never;
       targetSelector?: never;
       addressControls?: never;
     }
@@ -49,6 +51,7 @@ const ClusterLinkForm: FC<Props> = ({
   children,
   mode,
   onTypeChange,
+  sourceSelector,
   targetSelector,
   addressControls,
   targetClusterName,
@@ -89,12 +92,14 @@ const ClusterLinkForm: FC<Props> = ({
       </PanelSection>
       <PanelSection header="Details">
         <div className="cluster-link-endpoints">
-          <Input
-            type="text"
-            label="Source"
-            value={sourceClusterName}
-            readOnly
-          />
+          {sourceSelector ?? (
+            <Input
+              type="text"
+              label="Source"
+              value={sourceClusterName}
+              readOnly
+            />
+          )}
           <span className="cluster-link-endpoints__arrow" aria-hidden="true">
             <ResourceIcon type={getLinkIconType(type)} />
           </span>

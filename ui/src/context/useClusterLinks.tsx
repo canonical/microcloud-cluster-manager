@@ -1,29 +1,32 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { fetchClusterLinks, fetchClusterLinkState } from "api/cluster-links";
-import type { ClusterLinkState, ResolvedClusterLink } from "types/cluster";
+import type {
+  McmClusterLinkList,
+  LxdClusterLinkState,
+} from "types/cluster-link";
 import { queryKeys } from "util/queryKeys";
 
 export const useClusterLinks = (
-  clusterName: string,
+  clusterName?: string,
   enabled = true,
-): UseQueryResult<ResolvedClusterLink[]> => {
+): UseQueryResult<McmClusterLinkList> => {
   return useQuery({
-    queryKey: [queryKeys.clusters, clusterName, queryKeys.links],
+    queryKey: [queryKeys.clusters, queryKeys.links, clusterName ?? null],
     queryFn: async () => fetchClusterLinks(clusterName),
-    enabled: !!clusterName && enabled,
+    enabled: clusterName !== "" && enabled,
   });
 };
 
 export const useClusterLinkState = (
   clusterName: string,
   link: string,
-): UseQueryResult<ClusterLinkState> => {
+): UseQueryResult<LxdClusterLinkState> => {
   return useQuery({
     queryKey: [
       queryKeys.clusters,
-      clusterName,
       queryKeys.links,
+      clusterName,
       link,
       queryKeys.state,
     ],

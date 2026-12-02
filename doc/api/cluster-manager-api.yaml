@@ -1228,7 +1228,7 @@ components:
           type: array
           items:
             type: string
-    ResolvedClusterLink:
+    McmClusterLink:
       type: object
       properties:
         link:
@@ -1254,7 +1254,7 @@ components:
         cluster_links:
           type: array
           items:
-            $ref: "#/components/schemas/ResolvedClusterLink"
+            $ref: "#/components/schemas/McmClusterLink"
         errors:
           type: array
           items:

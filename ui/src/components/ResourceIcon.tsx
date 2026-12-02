@@ -6,15 +6,15 @@ export type ResourceIconType =
   | "cluster"
   | "cluster-link-bidirectional"
   | "cluster-link-unidirectional"
-  | "cluster-link-public";
+  | "cluster-link-public"
+  | "cluster-link";
 
-// Icons available in @canonical/ds-assets — rendered via DsIcon (<svg><use>).
-// Move entries here from vanillaResourceIcons as ds-assets gains coverage.
 const dsResourceIcons: Record<ResourceIconType, IconName> = {
   cluster: "cluster-host",
   "cluster-link-bidirectional": "swap",
   "cluster-link-unidirectional": "arrow-right",
   "cluster-link-public": "exposed",
+  "cluster-link": "applications",
 };
 
 interface Props {

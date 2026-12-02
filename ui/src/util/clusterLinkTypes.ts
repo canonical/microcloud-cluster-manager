@@ -1,8 +1,8 @@
 import type { ResourceIconType } from "components/ResourceIcon";
-import type { ClusterLink } from "types/cluster";
+import type { ClusterLinkType } from "types/cluster-link";
 
 export const LINK_TYPES: {
-  value: ClusterLink["type"];
+  value: ClusterLinkType;
   label: string;
   description: string;
 }[] = [
@@ -26,9 +26,7 @@ export const LINK_TYPES: {
   },
 ];
 
-export const getLinkIconType = (
-  type: ClusterLink["type"],
-): ResourceIconType => {
+export const getLinkIconType = (type: ClusterLinkType): ResourceIconType => {
   switch (type) {
     case "public":
       return "cluster-link-public";

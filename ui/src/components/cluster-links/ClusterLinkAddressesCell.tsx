@@ -1,14 +1,14 @@
 import type { FC } from "react";
 import { ContextualMenu } from "@canonical/react-components";
-import type { ResolvedClusterLink } from "types/cluster";
+import type { McmClusterLink } from "types/cluster-link";
 import { getLinkDisplayAddresses } from "util/clusterLinks";
 
 interface Props {
-  resolvedLink: ResolvedClusterLink;
+  clusterLink: McmClusterLink;
 }
 
-const ClusterLinkAddressesCell: FC<Props> = ({ resolvedLink }) => {
-  const addresses = getLinkDisplayAddresses(resolvedLink.link);
+const ClusterLinkAddressesCell: FC<Props> = ({ clusterLink }) => {
+  const addresses = getLinkDisplayAddresses(clusterLink);
   return (
     <>
       {addresses.length === 0 ? (
@@ -30,11 +30,11 @@ const ClusterLinkAddressesCell: FC<Props> = ({ resolvedLink }) => {
               toggleAppearance="link"
               toggleClassName="u-no-margin--bottom"
               toggleProps={{
-                "aria-label": `View more addresses for ${resolvedLink.link.name}`,
+                "aria-label": `View more addresses for ${clusterLink.link.name}`,
               }}
               dropdownClassName="cluster-link-addresses-menu"
               dropdownProps={{
-                "aria-label": `Addresses for ${resolvedLink.link.name} on ${resolvedLink.source_cluster}`,
+                "aria-label": `Addresses for ${clusterLink.link.name} on ${clusterLink.source_cluster}`,
               }}
             >
               <ul className="p-list u-no-margin--bottom">

@@ -12,20 +12,18 @@ interface Props {
 }
 
 const ClusterLinkRichTooltip: FC<Props> = ({ cluster, clusterLinkName }) => {
-  const {
-    data: links = [],
-    isLoading: isLinkLoading,
-    error,
-  } = useClusterLinks(cluster);
-  const resolvedLink = links.find(({ link }) => link.name === clusterLinkName);
-  const clusterLink = resolvedLink?.link;
-  const targetCluster = resolvedLink?.target_cluster;
+  const { data, isLoading: isLinkLoading, error } = useClusterLinks(cluster);
+  const clusterLink = data?.cluster_links.find(
+    ({ link }) => link.name === clusterLinkName,
+  );
+  const link = clusterLink?.link;
+  const targetCluster = clusterLink?.target_cluster;
 
   if (error) {
     return <span title={error.message}>Loading cluster link failed</span>;
   }
 
-  if (!clusterLink && !isLinkLoading) {
+  if (!link && !isLinkLoading) {
     return <>Cluster link {clusterLinkName} not found</>;
   }
 
@@ -44,7 +42,7 @@ const ClusterLinkRichTooltip: FC<Props> = ({ cluster, clusterLinkName }) => {
   const rows: TooltipRow[] = [
     {
       title: "Cluster link",
-      value: clusterLink ? (
+      value: link ? (
         <Link to={`/ui/cluster/${encodeURIComponent(cluster)}/cluster-links`}>
           {clusterLinkName}
         </Link>
@@ -56,7 +54,7 @@ const ClusterLinkRichTooltip: FC<Props> = ({ cluster, clusterLinkName }) => {
     {
       title: "Status",
       value: clusterLink ? (
-        <ClusterLinkStatus cluster={cluster} link={clusterLink} />
+        <ClusterLinkStatus clusterLink={clusterLink} />
       ) : (
         "-"
       ),
@@ -64,8 +62,8 @@ const ClusterLinkRichTooltip: FC<Props> = ({ cluster, clusterLinkName }) => {
     },
     {
       title: "Description",
-      value: clusterLink?.description || "-",
-      valueTitle: clusterLink?.description || "",
+      value: link?.description || "-",
+      valueTitle: link?.description || "",
     },
     {
       title: "Source",

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "../fixtures/test-extension";
 
-export const goToSettingsPage = async (page: Page) => {
+export const visitSettingsPage = async (page: Page) => {
   await page.goto("/ui");
   await page.getByRole("link", { name: "Settings" }).click();
   await page.waitForSelector("text=Settings");
