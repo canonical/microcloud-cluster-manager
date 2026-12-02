@@ -11,6 +11,7 @@ export interface PanelHelper {
   openConfigureCluster: (cluster?: string, focusField?: string) => void;
   openCreateClusterLink: (cluster?: string) => void;
   openEditClusterLink: (cluster: string, link: string) => void;
+  openCreateReplication: (cluster: string) => void;
   openBulkConfigureCluster: (clusterNames: string[]) => void;
 }
 
@@ -19,6 +20,7 @@ export const panels = {
   configureCluster: "configure-cluster",
   createClusterLink: "create-cluster-link",
   editClusterLink: "edit-cluster-link",
+  createReplication: "create-replication",
   bulkConfigureCluster: "configure-cluster-bulk",
 };
 
@@ -89,6 +91,10 @@ const usePanelParams = (): PanelHelper => {
 
     openEditClusterLink: (cluster: string, link: string) => {
       setPanelParams(panels.editClusterLink, { cluster, clusterLink: link });
+    },
+
+    openCreateReplication: (cluster: string) => {
+      setPanelParams(panels.createReplication, { cluster });
     },
 
     openBulkConfigureCluster: (clusterNames: string[]) => {
