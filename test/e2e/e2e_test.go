@@ -12,6 +12,8 @@ var tests = []types.Test{
 	testRemoteClusterSuccessWithMetrics,
 	testRemoteClusterLinkPrecheck,
 	testClusterLinksAPI,
+	testRemoteClusterTunnelEndpointsPrecheck,
+	testRemoteClusterTunnelEndpointsAPI,
 	testRemoteClusterTunnel,
 	testRemoteClusterJoinInvalid,
 	testRemoteClusterJoinExpiredToken,

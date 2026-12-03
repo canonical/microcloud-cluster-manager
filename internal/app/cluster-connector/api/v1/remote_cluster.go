@@ -1594,7 +1594,7 @@ func sendTunnelRequest(rc types.RouteConfig, r *http.Request, method string, pat
 	rc.TunnelStore.Mu.Unlock()
 
 	if tunnel == nil {
-		return nil, errors.New("Tunnel not found")
+		return nil, api.StatusErrorf(http.StatusBadGateway, "Tunnel not found")
 	}
 
 	headers := http.Header{}
@@ -1632,7 +1632,7 @@ func sendTunnelRequest(rc types.RouteConfig, r *http.Request, method string, pat
 	wsConn := tunnel.WsConn
 	if wsConn == nil {
 		tunnel.Mu.Unlock()
-		return nil, errors.New("Tunnel not connected")
+		return nil, api.StatusErrorf(http.StatusBadGateway, "Tunnel not connected")
 	}
 	err = wsConn.WriteJSON(req)
 	tunnel.Mu.Unlock()
@@ -1640,7 +1640,7 @@ func sendTunnelRequest(rc types.RouteConfig, r *http.Request, method string, pat
 	if err != nil {
 		logger.Log.Errorw("Failed to send request over WebSocket", "error", err)
 		ensureClosed(tunnel)
-		return nil, errors.New("Failed to send request")
+		return nil, api.StatusErrorf(http.StatusBadGateway, "Failed to send request")
 	}
 
 	// Wait for response
