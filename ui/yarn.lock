@@ -1073,22 +1073,22 @@
   resolved "https://registry.yarnpkg.com/@canonical/design-tokens/-/design-tokens-0.46.0.tgz#cb01ac501c989637a7be0257637f335b0ac39944"
   integrity sha512-by9VzIMueho/YRFnf5VHQsONZEeZR8bTSt/KuVROlJPu1KpJMa4aHXPck1KGRKwe8KQkDfR5gldljsas6n/ELw==
 
-"@canonical/ds-assets@0.48.0", "@canonical/ds-assets@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/ds-assets/-/ds-assets-0.48.0.tgz#63d1d441132bd11bcf0b0317e18b8d11a51822a2"
-  integrity sha512-QtPzJdRrS8qcG0hKgP8O8VIcPkUgQtAbt4ILmFQFVx3FeKmnDwrTnykW5UJTc2qJ05iMI8R7k9uyzoa1I/Sf2w==
+"@canonical/ds-assets@0.49.0", "@canonical/ds-assets@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/ds-assets/-/ds-assets-0.49.0.tgz#069801c3730af5e5a7ea50302babfd02d9809de5"
+  integrity sha512-2WO3sW81OPlZBScG+kUNlafmEQMnxMVROx+boSGHSMCFdlG5EkWc3wmXBKwpmkiiffALbL7Wt83iuxqwQGSD3Q==
 
-"@canonical/ds-types@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/ds-types/-/ds-types-0.48.0.tgz#e3a584dd50174e4c21e046938f6fe4db1adc2d77"
-  integrity sha512-H96yllTZMuoOHgnOmtYWKl+Em5nSQyAuRO+hz7SPTxXYdJILdeJylp+Va+WiOYbBmWuj1i37F8b5ooT6bGW6rQ==
+"@canonical/ds-types@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/ds-types/-/ds-types-0.49.0.tgz#ffd53a09a844c087ae974a327875e562becc6deb"
+  integrity sha512-c7BFlr7xap6w8y+zfOVheGb2l7KwyH9PhXRhJT+RsypMafgz093uqHC46hpRCwd0gYKRjvHzLVaJlN6XNoPGqA==
 
-"@canonical/ds-utils@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/ds-utils/-/ds-utils-0.48.0.tgz#1e1ddc9d40134dc706fc13e656fec534a439e5a3"
-  integrity sha512-lwUM4R8u1BGZYadfynSJKMyYUdwIATcbogpZ6LOSDIsqVQRVAI+G93Mm7do3Ld/By5zrwRRQtKornWcNY9WcNA==
+"@canonical/ds-utils@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/ds-utils/-/ds-utils-0.49.0.tgz#32aef3198c2d8a7732f6502de6b858b948f3fe76"
+  integrity sha512-wIFzelPJoKyvZFayXYW9i9cUZON+ZIwgs49qh3bRfkc05kxk7FHJfCLW6HRrbC0OO+vjkXvehuoFCeR6oZ+a3w==
   dependencies:
-    "@canonical/ds-types" "^0.48.0"
+    "@canonical/ds-types" "^0.49.0"
 
 "@canonical/react-components@4.17.1":
   version "4.17.1"
@@ -1106,48 +1106,48 @@
     prop-types "15.8.1"
     react-table "7.8.0"
 
-"@canonical/react-ds-global@0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/react-ds-global/-/react-ds-global-0.48.0.tgz#30606a4bbc399766f1bc685c4cd398f8e5c63e39"
-  integrity sha512-YhYHJM9o83vrBPOjdSTB+xVI/CAFTekyZg2WqPF83QnBc6LhzpYeV2pvIO+LhiIluR7S3Z/eImLLEDJ3dEtoVw==
+"@canonical/react-ds-global@0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/react-ds-global/-/react-ds-global-0.49.0.tgz#6f297f07744806efe89fe9266fe4781e4a6799bb"
+  integrity sha512-sErfjIyLUJS93oy2+ncWw45lyYp+sGSam11fx28A7B0LKsPZ9BbxTQTQWnv3GC0Txgvsmb2NrxGspLcmFNl23w==
   dependencies:
-    "@canonical/ds-assets" "^0.48.0"
-    "@canonical/ds-utils" "^0.48.0"
-    "@canonical/react-hooks" "^0.48.0"
-    "@canonical/styles" "^0.48.0"
+    "@canonical/ds-assets" "^0.49.0"
+    "@canonical/ds-utils" "^0.49.0"
+    "@canonical/react-hooks" "^0.49.0"
+    "@canonical/styles" "^0.49.0"
     react "^19.2.4"
     react-dom "^19.2.4"
 
-"@canonical/react-hooks@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/react-hooks/-/react-hooks-0.48.0.tgz#1be8cb5e4a255238d756ef8cc9d84f730be63281"
-  integrity sha512-3HKpm+lSm/OxTJua+E7li6q/HgqcjaAtY8XJ1S2R3yqe8e7WP8Td1dlU/jfbxAQgF0GzlEFA48rGBdGRdNfYEg==
+"@canonical/react-hooks@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/react-hooks/-/react-hooks-0.49.0.tgz#1aaa9053858ede7de2b5427a13d27e3964d5d35f"
+  integrity sha512-Q7nSLWOB8I70jjTE98tPMxYnjg+3TfpSNRsqvZdOkyHe0kG0IVtOUf8HtPBvxkoAEozjAxtmqxz5ITKpFqzRSQ==
   dependencies:
-    "@canonical/ds-types" "^0.48.0"
-    "@canonical/ds-utils" "^0.48.0"
+    "@canonical/ds-types" "^0.49.0"
+    "@canonical/ds-utils" "^0.49.0"
     react "^19.2.4"
     react-dom "^19.2.4"
 
-"@canonical/styles-typography@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/styles-typography/-/styles-typography-0.48.0.tgz#79ca9bece013a76ba572eb4ec0ad31d4fcf0bcd6"
-  integrity sha512-rHegeyf+fDO0zDniIYav+KrWaoXc0wTOLUO5/QBjZExxsQsk3d1gE3fWI6wfuoJL8rtO3C8Sn5MNDVhf+ReV6w==
+"@canonical/styles-typography@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/styles-typography/-/styles-typography-0.49.0.tgz#25b4f35744d8cb271c0c69124fc3abb5136e7524"
+  integrity sha512-l8exyyO4vSpaumvcwHVUrmesnGcByfAaVw1RDVmDGFVJDxQC7ln3q0sPxeptB54cqMcwqRl/GtO6BRIKPZHDog==
   dependencies:
     "@canonical/design-tokens" "0.46.0"
     opentype.js "^1.3.4"
 
-"@canonical/styles@^0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/styles/-/styles-0.48.0.tgz#3479b6f49b1f32b933f7f5327723670d6c4bc582"
-  integrity sha512-y2KCd/BK0GlHXzta7uT9ezUBPVX1/AKpMi7JOfnHe5nu91DsyQRmEpvgv+cXiVHuzdYLBo0K0RWlgJqnKfe+HQ==
+"@canonical/styles@^0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/styles/-/styles-0.49.0.tgz#d7983a3acdd83042ec26b2771313c4a305c35a96"
+  integrity sha512-QodXd57OJ4YhhK0RcJ1OdPJCk6jEb5YOic0zhRP18nivYtI622RgVce0T7uCRKKS1iXK9tAinGejbk4k04DWBA==
   dependencies:
     "@canonical/design-tokens" "0.46.0"
-    "@canonical/styles-typography" "^0.48.0"
+    "@canonical/styles-typography" "^0.49.0"
 
-"@canonical/typescript-config-react@0.48.0":
-  version "0.48.0"
-  resolved "https://registry.yarnpkg.com/@canonical/typescript-config-react/-/typescript-config-react-0.48.0.tgz#f11428c0d74bcd7f7a6bcfe001db7c67c337f994"
-  integrity sha512-C0jq0nNNQyyzpO/D3C3PPX2zuY2s8bOmmY3orU80EpWiItbar5eTpQBq0/4sOo8ePEBLViorOTDGmTRfPiQprA==
+"@canonical/typescript-config-react@0.49.0":
+  version "0.49.0"
+  resolved "https://registry.yarnpkg.com/@canonical/typescript-config-react/-/typescript-config-react-0.49.0.tgz#0c2247c756a1b3bf12f2472547cfb5d18a568cfd"
+  integrity sha512-+uXzTOYxln0oia5yEkLhStI22rMgZpYtisZZg6orniWC1iUD4/QROs0uA16mdJMNOQe7w91lV/GiDAED80oXfQ==
   dependencies:
     "@canonical/typescript-config" "0.46.0"
 
