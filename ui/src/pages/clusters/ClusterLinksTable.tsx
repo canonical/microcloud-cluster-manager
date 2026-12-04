@@ -29,7 +29,7 @@ const ClusterLinksTable: FC<Props> = ({ clusterLinks }) => {
       >
         <MainTable
           id="cluster-links-table"
-          className="cluster-links-table"
+          className="cluster-links-table u-no-margin--bottom"
           responsive
           expanding={false}
           sortable

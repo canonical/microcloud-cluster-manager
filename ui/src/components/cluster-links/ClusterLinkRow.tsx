@@ -150,17 +150,22 @@ const getClusterLinkRow = (
         className: "u-align--right actions",
         hasOverflow: true,
         content: (
-          <ActionsList
-            items={[
-              <EditClusterLinkBtn
-                cluster={resolvedLink.source_cluster}
-                link={resolvedLink.link}
-                hasLabel={false}
-                key="edit"
-              />,
-              <DeleteClusterLinkBtn resolvedLink={resolvedLink} key="delete" />,
-            ]}
-          />
+          <div className="u-table-cell-padding-overlap">
+            <ActionsList
+              items={[
+                <EditClusterLinkBtn
+                  cluster={resolvedLink.source_cluster}
+                  link={resolvedLink.link}
+                  hasLabel={false}
+                  key="edit"
+                />,
+                <DeleteClusterLinkBtn
+                  resolvedLink={resolvedLink}
+                  key="delete"
+                />,
+              ]}
+            />
+          </div>
         ),
       },
     ],
