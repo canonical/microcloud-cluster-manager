@@ -15,5 +15,6 @@ var APIRoutes = []types.RouteGroup{
 	apiV1.Configuration,
 	apiV1.RemoteCluster,
 	apiV1.ClusterLinks,
+	apiV1.Replications,
 	apiV1.RemoteClusterJoinToken,
 }
