@@ -57,6 +57,16 @@ func testRemoteClusterLinkPrecheck(env *helpers.Environment) (testName string, t
 			return api.NewURL().Scheme("https").Host(env.ClusterConnectorHostPort()).Path("1.0", "cluster-links").WithQuery("cluster", source)
 		}
 
+		{
+			condition = "Should use the requested source cluster when listing links"
+			statusCode, err := helpers.QueryClusterConnectorInternal(env, http.MethodGet, clusterLinksPath(sourceName), nil, nil, internalHeaders)
+			var outcomeErr error
+			if statusCode != http.StatusInternalServerError || err == nil || !strings.Contains(err.Error(), "Tunnel not found") {
+				outcomeErr = fmt.Errorf("expected a missing tunnel for the registered cluster, got status %d (err: %v)", statusCode, err)
+			}
+			helpers.LogTestOutcome(t, condition, outcomeErr)
+		}
+
 		type testCase struct {
 			condition    string
 			source       string
