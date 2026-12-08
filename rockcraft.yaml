@@ -31,7 +31,7 @@ parts:
     source-type: local
     build-snaps:
       - go/1.27/stable # for go build
-      - node/22/stable # for ui assets
+      - node/24/stable # for ui assets
     build-packages:
       - make
     override-build: |

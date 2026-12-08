@@ -205,6 +205,11 @@ jobs:
         with:
           channel: 6/stable
 
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
       - name: Run backend
         run: |
           scripts/run-backend.sh &
@@ -229,6 +234,11 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
 
       - name: Run backend
         run: |
@@ -256,6 +266,11 @@ jobs:
         with:
           channel: 6/stable
 
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
       - name: Run backend
         run: |
           scripts/run-backend.sh &
@@ -265,11 +280,6 @@ jobs:
         run: |
           scripts/mcm-cluster-onboard.sh --count 2 --instance-prefix mcm-e2e --sequential
           scripts/mcm-cluster-onboard.sh --count 1 --instance-prefix mcm-e2e-join --provision-only
-
-      - name: Install Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
 
       - name: Install dependencies
         run: |
