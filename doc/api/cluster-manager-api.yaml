@@ -22,6 +22,8 @@ tags:
     description: Auth identities of a remote cluster.
   - name: Cluster links
     description: Manage the cluster links of a remote cluster.
+  - name: Replications
+    description: Set up the replication of a project between two managed clusters.
   - name: Replicators
     description: Manage the replicators of a remote cluster.
   - name: Projects
@@ -586,6 +588,97 @@ paths:
           $ref: "#/components/responses/InternalError"
         "502":
           $ref: "#/components/responses/BadGateway"
+  /1.0/replications:
+    post:
+      summary: Set up the replication of a project
+      tags:
+        - Replications
+      description: |
+        Sets up the replication of a project from a source cluster to a replica cluster in a single request. The
+        cluster link on the source cluster must be bidirectional and point at the replica cluster, and the replica
+        cluster must have a bidirectional cluster link pointing back at the source cluster, matched by cluster UUID.
+
+        Before any change, a preflight runs the following checks and rejects the request at the first one that
+        fails:
+
+        - Both clusters support the API extensions `cluster_links`, `replicators` and `project_replica_mode`.
+        - The source project exists, has no replica mode, and has `replica.cluster` unset or set to the given cluster
+          link.
+        - The source cluster link is bidirectional and points at the replica cluster.
+        - At least one member of the replica cluster is reachable over the source cluster link and trusts it. A
+          member that is reachable but does not trust the link, e.g. because the cluster link identity of the source
+          cluster is missing on the replica cluster, fails the check.
+        - The replica cluster has a bidirectional cluster link pointing back at the source cluster.
+        - If the project exists on the replica cluster, it has no replica mode, `replica.cluster` unset or set to the
+          matching cluster link, and no instances. LXD only lists the instances the user may view.
+        - The replicator does not exist yet in the source project.
+
+        Permissions are not checked in advance. Missing permissions of the user are reported by LXD at the step that
+        needs them. The cluster link identities need `operator` and `can_edit` on the replicated project on both
+        clusters.
+
+        The steps are then run in order:
+
+        1. Set `replica.cluster` of the project on the source cluster to the given cluster link.
+        2. Create a project with the same name on the replica cluster, with only `replica.cluster` set to the
+           matching cluster link of the replica cluster. An existing empty project is reused instead: its
+           `replica.cluster` is set and its other configuration is kept.
+        3. Demote the replica project to `standby` and wait for the operation to finish.
+        4. Create the replicator in the source project, with its `cluster` config set to the given cluster link.
+        5. Promote the source project to `leader` and wait for the operation to finish.
+
+        The whole request is limited to 60 seconds. If a step fails, the changes on the source cluster are rolled
+        back in reverse order on a best-effort basis: the replicator is deleted and the source project configuration
+        is restored. A step whose request failed is rolled back too, since it may have been applied before the
+        failure. The replica project is left in place. If the promotion of the source project may have been accepted
+        but was not seen to finish, it may still complete, so nothing is rolled back. The error message names the
+        failed step and the outcome of the rollback.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplicationsPost"
+      responses:
+        "200":
+          description: Replication set up
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Response"
+                  - type: object
+                    properties:
+                      metadata:
+                        $ref: "#/components/schemas/Replication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: A remote cluster, the source project, the source cluster link or the matching cluster link on the replica cluster was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "409":
+          description: The source or existing replica project already takes part in a replication or replicates with a different cluster link, the existing replica project contains instances, the replicator already exists, the source cluster link cannot reach or is not trusted by the replica cluster, or the cluster links cannot be verified because UUID information is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "504":
+          description: The setup did not finish within the time limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
   /1.0/remote-cluster/{remoteClusterName}/replicators:
     parameters:
       - $ref: "#/components/parameters/RemoteClusterName"
@@ -1387,6 +1480,60 @@ components:
           enum: [start, restore]
       required:
         - action
+    ReplicationsPost:
+      type: object
+      properties:
+        source_cluster:
+          type: string
+          description: Name of the managed cluster holding the project to replicate.
+        project:
+          type: string
+          description: Project to replicate. The replica project gets the same name; an existing empty replica project is reused.
+        cluster_link:
+          type: string
+          description: Bidirectional cluster link on the source cluster that points at the replica cluster.
+        replica_cluster:
+          type: string
+          description: Name of the managed cluster to replicate to. Must differ from the source cluster.
+        replicator:
+          type: object
+          properties:
+            name:
+              type: string
+              description: Name of the replicator created in the source project.
+            description:
+              type: string
+            config:
+              type: object
+              description: Replicator configuration, e.g. `schedule`. The `cluster` key is set to `cluster_link`; if given, it must match.
+              additionalProperties:
+                type: string
+          required:
+            - name
+      required:
+        - source_cluster
+        - project
+        - cluster_link
+        - replica_cluster
+        - replicator
+    Replication:
+      type: object
+      properties:
+        source_cluster:
+          type: string
+        project:
+          type: string
+        source_cluster_link:
+          type: string
+          description: Cluster link on the source cluster used by the source project and the replicator.
+        replica_cluster:
+          type: string
+        replica_cluster_link:
+          type: string
+          description: Cluster link on the replica cluster set in the replica project configuration.
+        replicator:
+          type: string
+          description: Name of the replicator created in the source project.
     Project:
       type: object
       properties:

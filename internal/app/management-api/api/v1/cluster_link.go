@@ -3,7 +3,6 @@ package v1
 import (
 	"context"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/canonical/lxd/lxd/response"
@@ -52,15 +51,6 @@ var ClusterLinks = types.RouteGroup{
 	},
 }
 
-// clusterLinksConnectorPath returns the top-level connector path scoped to one cluster.
-func clusterLinksConnectorPath(clusterName string, segments ...string) string {
-	path := "/1.0/cluster-links"
-	for _, segment := range segments {
-		path += "/" + url.PathEscape(segment)
-	}
-	return path + "?cluster=" + url.QueryEscape(clusterName)
-}
-
 func clusterLinksGet(rc types.RouteConfig) types.EndpointHandler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		scope, err := request.ParseListScope(r.URL.RawQuery)
@@ -95,7 +85,7 @@ func clusterLinksPost(rc types.RouteConfig) types.EndpointHandler {
 			return response.SmartError(err).Render(w, r)
 		}
 
-		return forwardToRemoteClusterConnector(rc, w, r, clusterName, clusterLinksConnectorPath(clusterName))
+		return forwardToRemoteClusterConnector(rc, w, r, clusterName, cluster_link.ConnectorPath(clusterName))
 	}
 }
 
@@ -111,7 +101,7 @@ func clusterLinkGet(rc types.RouteConfig) types.EndpointHandler {
 			return response.SmartError(err).Render(w, r)
 		}
 
-		return forwardToRemoteClusterConnector(rc, w, r, clusterName, clusterLinksConnectorPath(clusterName, linkName))
+		return forwardToRemoteClusterConnector(rc, w, r, clusterName, cluster_link.ConnectorPath(clusterName, linkName))
 	}
 }
 
@@ -127,7 +117,7 @@ func clusterLinkStateGet(rc types.RouteConfig) types.EndpointHandler {
 			return response.SmartError(err).Render(w, r)
 		}
 
-		return forwardToRemoteClusterConnector(rc, w, r, clusterName, clusterLinksConnectorPath(clusterName, linkName, "state"))
+		return forwardToRemoteClusterConnector(rc, w, r, clusterName, cluster_link.ConnectorPath(clusterName, linkName, "state"))
 	}
 }
 
@@ -143,7 +133,7 @@ func clusterLinkPut(rc types.RouteConfig) types.EndpointHandler {
 			return response.SmartError(err).Render(w, r)
 		}
 
-		return forwardToRemoteClusterConnector(rc, w, r, clusterName, clusterLinksConnectorPath(clusterName, linkName))
+		return forwardToRemoteClusterConnector(rc, w, r, clusterName, cluster_link.ConnectorPath(clusterName, linkName))
 	}
 }
 
@@ -164,7 +154,7 @@ func clusterLinkDelete(rc types.RouteConfig) types.EndpointHandler {
 			return response.SmartError(err).Render(w, r)
 		}
 		if !cleanupTarget {
-			return forwardToRemoteClusterConnector(rc, w, r, clusterName, clusterLinksConnectorPath(clusterName, clusterLinkName))
+			return forwardToRemoteClusterConnector(rc, w, r, clusterName, cluster_link.ConnectorPath(clusterName, clusterLinkName))
 		}
 
 		clusters, err := loadRemoteClusters(rc, r)
