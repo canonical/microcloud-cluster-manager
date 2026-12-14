@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/canonical/lxd v0.0.0-20261104142408-cc4facd2aea2
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/golang/snappy v1.0.0
 	github.com/google/uuid v1.6.0
