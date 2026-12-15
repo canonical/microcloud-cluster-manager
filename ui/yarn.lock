@@ -1090,10 +1090,10 @@
   dependencies:
     "@canonical/ds-types" "^0.51.0"
 
-"@canonical/react-components@4.19.0":
-  version "4.19.0"
-  resolved "https://registry.yarnpkg.com/@canonical/react-components/-/react-components-4.19.0.tgz#f74abfa59b52d531ef3d4e37e82df6c9cb485d7e"
-  integrity sha512-X4fy0RVkOetrsYGelw6l1qIoMawSz6UIgfFiId8xLUOcJBqPRNTMqo1tl7Z7vD4xRWirtyFas9RnF9H0kHDCow==
+"@canonical/react-components@4.19.2":
+  version "4.19.2"
+  resolved "https://registry.yarnpkg.com/@canonical/react-components/-/react-components-4.19.2.tgz#13c0b25b2c3a379baa93dc36110fee35a0e9f30a"
+  integrity sha512-HnCysZFA+ZoWu8F/7eOYUo44JpdDH6hN6PyJ9m4osfEdw46Xy1MtAgDJ+l/CqYCjd/VKoUiOEfUqw0vhJgzd7g==
   dependencies:
     "@types/jest" "30.0.0"
     "@types/node" "20.19.30"
@@ -6471,10 +6471,10 @@ v8-to-istanbul@9.3.0:
     "@types/istanbul-lib-coverage" "^2.0.1"
     convert-source-map "^2.0.0"
 
-vanilla-framework@4.62.3:
-  version "4.62.3"
-  resolved "https://registry.yarnpkg.com/vanilla-framework/-/vanilla-framework-4.62.3.tgz#2e51fb53c344dc9a312cff560a8f8d887aaaa561"
-  integrity sha512-ym0pzJUJ1Cx4YQOW4Q3QFBtPBIkbGbEFSmW6oMCy/O2jEqLtO8jO11c1hc1HmpL3rYNAiv9usqZAtteMB8Q4xQ==
+vanilla-framework@4.62.4:
+  version "4.62.4"
+  resolved "https://registry.yarnpkg.com/vanilla-framework/-/vanilla-framework-4.62.4.tgz#a5a6181fab1ff7a728b93ee8bb38c5e590a70da9"
+  integrity sha512-1pRab6d+qc+1UOUGaEQ+OZ9dYhKJjj4qLlwj1d26kZtO/najyK1qqqGer68Vf3JnVwLD94AX/sjz8jcqvikjCw==
 
 verkit@^0.5.0:
   version "0.5.0"
