@@ -46,6 +46,8 @@ export default defineConfig({
   build: {
     outDir: "./build/ui",
     minify: "esbuild",
+    // lightningcss cannot parse anchored container queries used by vanilla-framework tooltips
+    cssMinify: "esbuild",
   },
   experimental: {
     renderBuiltUrl(filename: string) {
