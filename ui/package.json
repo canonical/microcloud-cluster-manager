@@ -33,7 +33,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7",
-    "vanilla-framework": "4.62.4",
+    "vanilla-framework": "4.63.0",
     "yup": "1.7.1"
   },
   "devDependencies": {
@@ -42,9 +42,9 @@
     "@babel/preset-env": "7.28.5",
     "@babel/preset-react": "7.28.5",
     "@babel/preset-typescript": "7.28.5",
-    "@canonical/ds-assets": "0.51.0",
-    "@canonical/react-ds-global": "0.51.0",
-    "@canonical/typescript-config-react": "0.51.0",
+    "@canonical/ds-assets": "0.52.0",
+    "@canonical/react-ds-global": "0.52.0",
+    "@canonical/typescript-config-react": "0.52.0",
     "@eslint/eslintrc": "3.3.3",
     "@eslint/js": "9.39.2",
     "@playwright/test": "1.60.0",
