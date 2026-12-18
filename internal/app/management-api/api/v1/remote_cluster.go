@@ -392,7 +392,22 @@ func remoteClusterIdentityPut(rc types.RouteConfig) types.EndpointHandler {
 // than maxResponseBytes is rejected, unless maxResponseBytes is zero. A non-2xx response is returned as an error
 // carrying the upstream status code.
 func requestClusterMember(rc types.RouteConfig, r *http.Request, method string, cluster store.RemoteClusterWithDetail, clusterConnectorPath string, target any, maxResponseBytes int64) error {
-	resp, err := sendToClusterMember(rc, r, method, cluster.Name, cluster.TunnelManagerMemberURL, clusterConnectorPath, nil)
+	return requestClusterMemberWithBody(rc, r, method, cluster, clusterConnectorPath, nil, target, maxResponseBytes)
+}
+
+// requestClusterMemberWithBody works like requestClusterMember, and sends the given payload encoded as JSON as the
+// request body, unless payload is nil.
+func requestClusterMemberWithBody(rc types.RouteConfig, r *http.Request, method string, cluster store.RemoteClusterWithDetail, clusterConnectorPath string, payload any, target any, maxResponseBytes int64) error {
+	var requestBody []byte
+	if payload != nil {
+		var err error
+		requestBody, err = json.Marshal(payload)
+		if err != nil {
+			return fmt.Errorf("Failed to encode request for cluster %q: %w", cluster.Name, err)
+		}
+	}
+
+	resp, err := sendToClusterMember(rc, r, method, cluster.Name, cluster.TunnelManagerMemberURL, clusterConnectorPath, requestBody)
 	if err != nil {
 		return err
 	}

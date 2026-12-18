@@ -8,4 +8,5 @@ export const queryKeys = {
   identities: "identities",
   state: "state",
   authGroups: "authGroups",
+  projects: "projects",
 };

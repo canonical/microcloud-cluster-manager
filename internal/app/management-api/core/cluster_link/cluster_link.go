@@ -2,6 +2,7 @@
 package cluster_link
 
 import (
+	"net/url"
 	"strings"
 
 	"github.com/canonical/lxd/shared"
@@ -67,4 +68,14 @@ func FindReverseLinkByUUID(links []api.ClusterLink, clusterUUID string) (reverse
 	}
 
 	return nil, unresolved
+}
+
+// ConnectorPath returns the top-level cluster connector path of the cluster links of one cluster, or of one cluster
+// link and its sub-resources given as segments.
+func ConnectorPath(clusterName string, segments ...string) string {
+	path := "/1.0/cluster-links"
+	for _, segment := range segments {
+		path += "/" + url.PathEscape(segment)
+	}
+	return path + "?cluster=" + url.QueryEscape(clusterName)
 }

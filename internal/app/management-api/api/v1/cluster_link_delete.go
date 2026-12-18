@@ -22,7 +22,7 @@ func deleteClusterLinkWithTargetCleanup(rc types.RouteConfig, r *http.Request, c
 
 	// Step 1: load the source link and fail early if the source deletion would fail anyway.
 	var link api.ClusterLink
-	err := requestClusterMember(rc, r, http.MethodGet, *source, clusterLinksConnectorPath(source.Name, linkName), &link, cluster_link.MaxResponseBytes)
+	err := requestClusterMember(rc, r, http.MethodGet, *source, cluster_link.ConnectorPath(source.Name, linkName), &link, cluster_link.MaxResponseBytes)
 	if err != nil {
 		return err
 	}
@@ -51,7 +51,7 @@ func deleteClusterLinkWithTargetCleanup(rc types.RouteConfig, r *http.Request, c
 	}
 
 	// Step 4: delete the source link.
-	err = requestClusterMember(rc, r, http.MethodDelete, *source, clusterLinksConnectorPath(source.Name, linkName), nil, cluster_link.MaxResponseBytes)
+	err = requestClusterMember(rc, r, http.MethodDelete, *source, cluster_link.ConnectorPath(source.Name, linkName), nil, cluster_link.MaxResponseBytes)
 	if err != nil {
 		return fmt.Errorf("Target cleanup on cluster %q completed, but deletion of source link %q on cluster %q failed: %w", target.Name, linkName, source.Name, err)
 	}
@@ -77,7 +77,7 @@ func findClusterByUUID(clusters []store.RemoteClusterWithDetail, uuid string) *s
 // deleteReverseClusterLink deletes the bidirectional link on the target that points back at the source, if any.
 func deleteReverseClusterLink(rc types.RouteConfig, r *http.Request, source store.RemoteClusterWithDetail, target store.RemoteClusterWithDetail) error {
 	var links []api.ClusterLink
-	err := requestClusterMember(rc, r, http.MethodGet, target, clusterLinksConnectorPath(target.Name), &links, cluster_link.MaxResponseBytes)
+	err := requestClusterMember(rc, r, http.MethodGet, target, cluster_link.ConnectorPath(target.Name), &links, cluster_link.MaxResponseBytes)
 	if err != nil {
 		return err
 	}
@@ -90,7 +90,7 @@ func deleteReverseClusterLink(rc types.RouteConfig, r *http.Request, source stor
 		return nil
 	}
 
-	err = requestClusterMember(rc, r, http.MethodDelete, target, clusterLinksConnectorPath(target.Name, reverseLink.Name), nil, cluster_link.MaxResponseBytes)
+	err = requestClusterMember(rc, r, http.MethodDelete, target, cluster_link.ConnectorPath(target.Name, reverseLink.Name), nil, cluster_link.MaxResponseBytes)
 	if api.StatusErrorCheck(err, http.StatusNotFound) {
 		return nil
 	}

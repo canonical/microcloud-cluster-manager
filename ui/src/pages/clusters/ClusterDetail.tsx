@@ -17,6 +17,8 @@ import ClusterLinksTab from "pages/clusters/ClusterLinksTab";
 import TabLinks from "components/TabLinks";
 import CreateClusterLinkPanel from "components/cluster-links/CreateClusterLinkPanel";
 import EditClusterLinkPanel from "components/cluster-links/EditClusterLinkPanel";
+import CreateReplicationBtn from "pages/clusters/actions/CreateReplicationBtn";
+import CreateReplicationPanel from "components/replications/CreateReplicationPanel";
 
 const ClusterDetail: FC = () => {
   const panelParams = usePanelParams();
@@ -69,6 +71,10 @@ const ClusterDetail: FC = () => {
                   clusterName={cluster.name}
                   className="p-segmented-control__button"
                 />
+                <CreateReplicationBtn
+                  clusterName={cluster.name}
+                  className="p-segmented-control__button"
+                />
                 <RemoveClusterBtn
                   clusterName={cluster.name}
                   className="p-segmented-control__button"
@@ -114,6 +120,9 @@ const ClusterDetail: FC = () => {
         <CreateClusterLinkPanel />
       )}
       {panelParams.panel === panels.editClusterLink && <EditClusterLinkPanel />}
+      {panelParams.panel === panels.createReplication && (
+        <CreateReplicationPanel />
+      )}
     </>
   );
 };

@@ -135,7 +135,7 @@ func listAllClusterLinks(rc types.RouteConfig, r *http.Request, clusters []store
 // tunnel, on behalf of the user of the request.
 func fetchClusterLinks(rc types.RouteConfig, r *http.Request, cluster store.RemoteClusterWithDetail) ([]api.ClusterLink, error) {
 	links := []api.ClusterLink{}
-	err := requestClusterMember(rc, r, http.MethodGet, cluster, clusterLinksConnectorPath(cluster.Name), &links, cluster_link.MaxResponseBytes)
+	err := requestClusterMember(rc, r, http.MethodGet, cluster, cluster_link.ConnectorPath(cluster.Name), &links, cluster_link.MaxResponseBytes)
 	if err != nil {
 		return nil, err
 	}

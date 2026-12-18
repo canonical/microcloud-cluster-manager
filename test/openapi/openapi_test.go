@@ -28,6 +28,8 @@ var tests = []types.APISchemaTest{
 	testListClusterLinksWithoutScope,
 	testClusterLinkEndpointsNotFound,
 	testClusterLinkEndpointsNoTunnel,
+	testCreateReplicationBadRequest,
+	testCreateReplicationNotFound,
 	testListRemoteClusterJoinTokensSuccess,
 	testCreateRemoteClusterJoinTokenSuccess,
 	testCreateRemoteClusterJoinTokenBadRequest,
