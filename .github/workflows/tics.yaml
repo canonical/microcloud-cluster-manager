@@ -16,7 +16,7 @@ jobs:
   tics-scan:
     name: TICS scan
     if: ${{ github.repository_owner == 'canonical' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
@@ -31,7 +31,7 @@ jobs:
       - name: Install Node for frontend dependencies
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install frontend dependencies
         run: cd ui && yarn install --immutable
